@@ -1,0 +1,1 @@
+Users report that cachekit.py misbehaves: a key we just rewrote gets evicted, hot entries disappear while stale ones stay, and an expensive lookup that returns None is recomputed on every call. Make cachekit.py honour every point of the contract in its module docstring. Do not change the docstring or the public API. Run the tests with `python3 -m unittest`. Do not commit.

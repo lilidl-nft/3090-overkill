@@ -1,0 +1,1 @@
+intervals.py has no tests. Write a thorough unittest suite in test_intervals.py. It must pass against the current code and it will be graded by how many subtle bugs it detects when they are injected into intervals.py, so cover boundaries and every documented behaviour. Do not modify intervals.py. Run the tests with `python3 -m unittest`. Do not commit.

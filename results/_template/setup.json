@@ -1,0 +1,20 @@
+{
+  "method": "0.1",
+  "engine": "name and version or commit",
+  "engine_url": "https://github.com/...",
+  "model": "exact model file name",
+  "draft": "exact draft file name, or null",
+  "window": 524288,
+  "kv": "precision of the stored context, for example q8_0",
+  "os": "Windows 11 or the Linux distribution",
+  "gpu": "RTX 3090 24 GB",
+  "power_limit_w": 420,
+  "driver": "000.00",
+  "cpu_ram": "CPU model, GB of RAM",
+  "display_on_this_gpu": true,
+  "harness": "omp and its version",
+  "start": "engines/NAME/start script, or the full command",
+  "changed_from_default": "every setting that is not the engine's default",
+  "date": "YYYY-MM-DD",
+  "notes": ""
+}

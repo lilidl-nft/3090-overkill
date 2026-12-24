@@ -1,0 +1,30 @@
+# Agent tasks
+
+1. Install omp on Linux or WSL2. If it isn't in your `PATH`, set `OMP=/path/to/omp`.
+2. Run `bash setup.sh` once. It builds the long task and checks the grader.
+3. Add your engine to `~/.omp/agent/models.yml`:
+
+```yaml
+providers:
+  my-engine:
+    baseUrl: http://ENGINE_IP:PORT/v1
+    api: openai-completions
+    auth: none
+    compat:
+      supportsDeveloperRole: false
+      supportsReasoningEffort: true
+      thinkingFormat: openai
+    models:
+      - id: MODEL
+        name: My setup
+        reasoning: true
+        input: [text]
+        contextWindow: 524288
+        maxTokens: 32768
+        thinking: {mode: effort, efforts: [low, medium, high, xhigh], defaultLevel: high}
+        cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0}
+```
+
+From WSL2, an engine on Windows is reached at the address that `ip route | awk '/default/ {print $3}'` prints. If the engine only answers on 127.0.0.1, run `python engines/forward.py THAT_IP:18092 ENGINE_PORT` on Windows and use port 18092.
+
+`overlay.yml` sets temperature 0. `overlay-meta-t1.yml` sets 1, for an extra run with `--config`.

@@ -1,0 +1,29 @@
+[
+ {
+  "kind": "edit",
+  "name": "rename",
+  "max": 1500,
+  "text": "\"\"\"A small stock ledger.\"\"\"\nfrom collections import defaultdict\n\n\nclass StockError(ValueError):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.items = defaultdict(int)\n        self.history = []\n\n    def receive(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        self.items[sku] += amount\n        self.history.append((\"in\", sku, amount))\n\n    def ship(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        if self.items[sku] < amount:\n            raise StockError(\"not enough stock for \" + sku)\n        self.items[sku] -= amount\n        self.history.append((\"out\", sku, amount))\n\n    def move(self, source, target, amount):\n        self.ship(source, amount)\n        self.receive(target, amount)\n\n    def total(self):\n        return sum(self.items.values())\n\n    def low(self, limit=5):\n        return sorted(sku for sku, amount in self.items.items() if amount < limit)\n\n    def report(self):\n        lines = []\n        for sku in sorted(self.items):\n            lines.append(f\"{sku}: {self.items[sku]}\")\n        lines.append(f\"total: {self.total()}\")\n        return \"\\n\".join(lines)\n\n\ndef main():\n    ledger = Ledger()\n    ledger.receive(\"bolt\", 40)\n    ledger.receive(\"nut\", 3)\n    ledger.ship(\"bolt\", 12)\n    ledger.move(\"bolt\", \"nut\", 4)\n    print(ledger.report())\n    print(\"low:\", ledger.low())\n\n\nif __name__ == \"__main__\":\n    main()\n\nRename the method `ship` to `dispatch` and update every call. Change nothing else. Output only the complete file.",
+  "expect": "\"\"\"A small stock ledger.\"\"\"\nfrom collections import defaultdict\n\n\nclass StockError(ValueError):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.items = defaultdict(int)\n        self.history = []\n\n    def receive(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        self.items[sku] += amount\n        self.history.append((\"in\", sku, amount))\n\n    def dispatch(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        if self.items[sku] < amount:\n            raise StockError(\"not enough stock for \" + sku)\n        self.items[sku] -= amount\n        self.history.append((\"out\", sku, amount))\n\n    def move(self, source, target, amount):\n        self.dispatch(source, amount)\n        self.receive(target, amount)\n\n    def total(self):\n        return sum(self.items.values())\n\n    def low(self, limit=5):\n        return sorted(sku for sku, amount in self.items.items() if amount < limit)\n\n    def report(self):\n        lines = []\n        for sku in sorted(self.items):\n            lines.append(f\"{sku}: {self.items[sku]}\")\n        lines.append(f\"total: {self.total()}\")\n        return \"\\n\".join(lines)\n\n\ndef main():\n    ledger = Ledger()\n    ledger.receive(\"bolt\", 40)\n    ledger.receive(\"nut\", 3)\n    ledger.dispatch(\"bolt\", 12)\n    ledger.move(\"bolt\", \"nut\", 4)\n    print(ledger.report())\n    print(\"low:\", ledger.low())\n\n\nif __name__ == \"__main__\":\n    main()"
+ },
+ {
+  "kind": "code",
+  "name": "lru",
+  "text": "Write an LRU cache class in Python with get, put and delete, type hints and docstrings."
+ },
+ {
+  "kind": "code",
+  "name": "csv",
+  "text": "Write a CSV parser in JavaScript that handles quoted fields, escaped quotes and newlines inside quotes."
+ },
+ {
+  "kind": "prose",
+  "name": "story",
+  "text": "Write a short story about a lighthouse keeper who finds a letter in a bottle."
+ },
+ {
+  "kind": "prose",
+  "name": "hashmap",
+  "text": "Explain in plain prose, without code or lists, how a hash map works and why it is fast."
+ }
+]

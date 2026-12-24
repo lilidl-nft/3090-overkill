@@ -1,0 +1,57 @@
+# agentic-3090
+
+An opinionated way to choose the best **engine + model** for real agent work on one RTX 3090.
+
+Most speed posts use a small window, an empty context and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools and keeps going for an hour. This repo measures that instead.
+
+## The opinions
+
+1. **The PC is for gaming and AI, so the baseline is Windows.** The card also draws the desktop. Linux should do better, and results from Linux are very welcome.
+2. **The biggest window that is comfortable wins.** More window means less compaction, and compaction is where agents lose the thread. The target is **512K**. 1M can be made to run today, but it leaves the card too close to its limit.
+3. **An engine that can't call tools doesn't qualify**, however fast it is.
+4. **Speed counts with the context full**, not only reserved.
+5. **Finished tasks come first.** Setups are ranked by agent tasks passed, then by time. Tokens per second explain the result, they don't decide it.
+6. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
+
+[METHOD.md](METHOD.md) turns these into exact rules.
+
+## Results
+
+<!-- results -->
+| Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1111 MiB | 21 of 22 | 7.4 min | pending | pending | pending: tools, full context |
+<!-- /results -->
+
+"Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
+
+## Run it on your setup
+
+You need an RTX 3090, Python 3.14, and an engine with an OpenAI-compatible server. The first two tests run on Windows or Linux. The agent tasks need Linux or WSL2.
+
+```bash
+# 1. Start your engine with a 524288-token window, then:
+python tools.py   http://127.0.0.1:PORT/v1 MODEL my-setup     # does it call tools correctly?
+python context.py http://127.0.0.1:PORT/v1 MODEL my-setup     # speed and recall at 100K, 240K and 480K
+
+# 2. Agent tasks, from Linux or WSL2, with the engine added to omp (see agent/README.md)
+bash agent/setup.sh
+python3 agent/run.py --label my-setup --model PROVIDER/MODEL --thinking high --out results/my-setup/agent.jsonl
+
+# 3. Copy results/_template/setup.json to results/my-setup/, fill it in, and build the table
+python report.py
+```
+
+Then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the short checklist, and also explains how to propose a change to the method.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `METHOD.md` | The rules, and what is still open |
+| `tools.py` | Tool-calling test |
+| `context.py`, `prompts.json` | Full-context test |
+| `agent/` | Six coding tasks with hidden tests, and the runner |
+| `engines/` | How each engine was started, one folder each |
+| `results/` | One folder per setup, with raw data |
+| `report.py` | Applies the rules and writes the table above |

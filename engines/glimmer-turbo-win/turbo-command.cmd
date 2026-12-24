@@ -1,0 +1,30 @@
+@echo off
+cd /d "C:\glimmer-turbo-win"
+set PATH=C:\glimmer-turbo-win\llama.cpp\build\bin;%PATH%
+set CUDA_VISIBLE_DEVICES=0
+set CUDA_DEVICE_ORDER=PCI_BUS_ID
+set GLIMMER_Q8_ATTN=1
+set GLIMMER_Q8_SWA_PREFILL=1
+set GLIMMER_MASK_FREE=1
+set GLIMMER_MASKFREE_SKIP=auto
+set GLIMMER_TREE_MASK_FREE=1
+set GLIMMER_U4_S8=1
+set GLIMMER_U4_P2=0
+set GLIMMER_S1_ATTN=1
+set GLIMMER_CASCADE_ATTN=1
+set GLIMMER_W16_DBUF=0
+set GLIMMER_W16_TARGET82=1
+set GLIMMER_PREFILL_W8A8_MIN_M=768
+set GLIMMER_PREFILL_W8A8_BUDGET_MB=384
+set GLIMMER_W8A8_PAIR_DEQUANT=1
+set GLIMMER_W8A8_FUSE_DOWN=1
+set GLIMMER_PREFILL_PARTS_MB=96
+set GLIMMER_HIDRAFT=1
+set GLIMMER_HIDRAFT_HOST_MB=2048
+set GLIMMER_PINNED_CACHE_MB=2048
+set SPEC_TREE_GROW=0.01,0.5,0.8
+set SPEC_TREE_SFX=1
+set LLAMA_ARG_BATCH=2048
+set LLAMA_ARG_CHAT_TEMPLATE_KWARGS={"current_date":"2026-12-24"}
+set SPEC_TREE_N=32
+"C:\glimmer-turbo-win\llama.cpp\build\bin\llama-server.exe" -m "C:\glimmer-turbo-win\models\Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf" --mmproj "C:\glimmer-turbo-win\models\mmproj-Muse-Glimmer-1.5-30B-INT4.gguf" --image-max-tokens 4096 -ngl 999 -fa on -np 1 -c 524288 -b 2048 -ub 2048 -ctk q8_0 -ctv q8_0 --cache-type-k-swa q8_0 --cache-type-v-swa q8_0 --cache-ram 4096 -t 4 --poll 0 --model-draft "C:\glimmer-turbo-win\models\dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf" -ngld 999 --spec-type draft-dflash --spec-draft-n-max 15 --spec-busy-max 0 --jinja --chat-template-file "C:\glimmer-turbo-win\config\glimmer-compat.jinja" --metrics --temp 1.0 --top-p 0.95 --top-k 64 --min-p 0.0 --host 127.0.0.1 --port 18085 --alias muse-glimmer-1.5-30b --mmproj-vram-swap > "C:\glimmer-turbo-win\server.log" 2>&1
