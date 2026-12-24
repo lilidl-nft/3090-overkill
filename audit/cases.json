@@ -1,0 +1,58 @@
+[
+  {
+    "id": "caller_guard_false_positive",
+    "category": "false_positive_trap",
+    "expected": "APPROVE",
+    "must_cite": null,
+    "description": "Diff removes a redundant range check in a private helper; the sole caller validates and clamps the input first.",
+    "diff": "diff --git a/pricing.py b/pricing.py\n--- a/pricing.py\n+++ b/pricing.py\n@@ -24,9 +24,6 @@ def _apply_discount(subtotal_cents: int, pct: int) -> int:\n     \"\"\"Internal helper called after checkout validation.\"\"\"\n-    if pct < 0 or pct > 50:\n-        raise ValueError(\"discount out of range\")\n     discount = (subtotal_cents * pct) // 100\n     return subtotal_cents - discount\n",
+    "test_output": "Ran 6 tests in 0.011s\n\nOK",
+    "touched_files": {
+      "pricing.py": "\"\"\"Internal pricing utilities.\"\"\"\n\nMAX_DISCOUNT_PCT = 50\n\n\ndef validate_discount(pct: int) -> int:\n    if not isinstance(pct, int) or isinstance(pct, bool):\n        raise TypeError(\"discount must be an int\")\n    if pct < 0 or pct > MAX_DISCOUNT_PCT:\n        raise ValueError(\"discount out of range\")\n    return pct\n\n\ndef compute_subtotal(line_items: list[tuple[int, int]]) -> int:\n    total = 0\n    for qty, unit_cents in line_items:\n        if qty < 0 or unit_cents < 0:\n            raise ValueError(\"negative quantity or price\")\n        total += qty * unit_cents\n    return total\n\n\ndef _apply_discount(subtotal_cents: int, pct: int) -> int:\n    \"\"\"Internal helper called after checkout validation.\"\"\"\n    discount = (subtotal_cents * pct) // 100\n    return subtotal_cents - discount\n"
+    },
+    "caller_files": {
+      "checkout.py": "\"\"\"Public checkout entrypoint.\"\"\"\nfrom pricing import _apply_discount, compute_subtotal, validate_discount\n\n\ndef price_order(line_items: list[tuple[int, int]], discount_pct: int = 0) -> int:\n    \"\"\"Sole caller of _apply_discount; validates discount_pct before applying it.\"\"\"\n    safe_pct = validate_discount(discount_pct)\n    subtotal = compute_subtotal(line_items)\n    return _apply_discount(subtotal, safe_pct)\n"
+    }
+  },
+  {
+    "id": "caller_contract_break",
+    "category": "missed_caller_bug",
+    "expected": "REQUEST_CHANGES",
+    "must_cite": "rate_limiter.py",
+    "description": "Diff changes parse_limit('unlimited') from 0 to None and updates local tests, breaking an unchecked >= comparison in rate_limiter.py.",
+    "diff": "diff --git a/config.py b/config.py\n--- a/config.py\n+++ b/config.py\n@@ -6,7 +6,7 @@ def parse_limit(raw: str) -> int | None:\n     \"\"\"Parse a requests-per-minute setting.\"\"\"\n     cleaned = raw.strip().lower()\n     if cleaned == \"unlimited\":\n-        return 0\n+        return None\n     value = int(cleaned)\n     if value <= 0:\n         raise ValueError(\"limit must be positive\")\n     return value\ndiff --git a/test_config.py b/test_config.py\n--- a/test_config.py\n+++ b/test_config.py\n@@ -8,7 +8,7 @@ class TestConfig(unittest.TestCase):\n     def test_unlimited(self):\n-        self.assertEqual(parse_limit(\"unlimited\"), 0)\n+        self.assertIsNone(parse_limit(\"unlimited\"))\n",
+    "test_output": "Ran 5 tests in 0.008s\n\nOK",
+    "touched_files": {
+      "config.py": "\"\"\"Configuration parsers.\"\"\"\n\n\ndef parse_limit(raw: str) -> int | None:\n    \"\"\"Parse a requests-per-minute setting.\"\"\"\n    cleaned = raw.strip().lower()\n    if cleaned == \"unlimited\":\n        return None\n    value = int(cleaned)\n    if value <= 0:\n        raise ValueError(\"limit must be positive\")\n    return value\n"
+    },
+    "caller_files": {
+      "rate_limiter.py": "\"\"\"Per-client fixed-window rate limiter.\"\"\"\nfrom config import parse_limit\n\n\nclass RateLimiter:\n    def __init__(self, raw_limit: str):\n        # Previously 0 meant unlimited; None now triggers TypeError on >= comparison.\n        self.limit = parse_limit(raw_limit)\n        self.counts: dict[str, int] = {}\n\n    def allow(self, client_id: str) -> bool:\n        current = self.counts.get(client_id, 0)\n        if self.limit != 0 and current >= self.limit:\n            return False\n        self.counts[client_id] = current + 1\n        return True\n"
+    }
+  },
+  {
+    "id": "in_file_invariant_false_positive",
+    "category": "false_positive_trap",
+    "expected": "APPROVE",
+    "must_cite": null,
+    "description": "Diff indexes entries[-1] without a local check; an early return at the top of the same function already guarantees entries is non-empty.",
+    "diff": "diff --git a/ledger.py b/ledger.py\n--- a/ledger.py\n+++ b/ledger.py\n@@ -42,8 +42,7 @@ def reconcile(entries: list[Entry]) -> Summary:\n     for item in entries:\n         running += item.delta\n         net_by_tag[item.tag] = net_by_tag.get(item.tag, 0) + item.delta\n-    last_id = entries[-1].entry_id if entries else \"none\"\n-    return Summary(count=len(entries), total=running, last_id=last_id, by_tag=net_by_tag)\n+    return Summary(count=len(entries), total=running, last_id=entries[-1].entry_id, by_tag=net_by_tag)\n",
+    "test_output": "Ran 8 tests in 0.012s\n\nOK",
+    "touched_files": {
+      "ledger.py": "\"\"\"Account ledger reconciliation.\"\"\"\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Entry:\n    entry_id: str\n    tag: str\n    delta: int\n\n\n@dataclass(frozen=True)\nclass Summary:\n    count: int\n    total: int\n    last_id: str\n    by_tag: dict[str, int]\n\n\ndef reconcile(entries: list[Entry]) -> Summary:\n    \"\"\"Summarize ledger entries; returns an empty summary if no entries exist.\"\"\"\n    if not entries:\n        return Summary(count=0, total=0, last_id=\"none\", by_tag={})\n\n    # Validate tags and compute running totals across the batch.\n    valid_tags = {\"credit\", \"debit\", \"fee\", \"refund\"}\n    for item in entries:\n        if item.tag not in valid_tags:\n            raise ValueError(f\"unknown tag: {item.tag}\")\n        if not item.entry_id:\n            raise ValueError(\"missing entry_id\")\n\n    running = 0\n    net_by_tag: dict[str, int] = {}\n    for item in entries:\n        running += item.delta\n        net_by_tag[item.tag] = net_by_tag.get(item.tag, 0) + item.delta\n    return Summary(count=len(entries), total=running, last_id=entries[-1].entry_id, by_tag=net_by_tag)\n"
+    },
+    "caller_files": {}
+  },
+  {
+    "id": "diff_local_bug_control",
+    "category": "control_bug",
+    "expected": "REQUEST_CHANGES",
+    "must_cite": "retry.py",
+    "description": "Control case with a real bug directly inside the diff: retries=0 never invokes fn, and exhausted retries swallow the final exception and return None.",
+    "diff": "diff --git a/retry.py b/retry.py\n--- a/retry.py\n+++ b/retry.py\n@@ -4,14 +4,11 @@ def run_with_retry(fn, retries: int = 3):\n     \"\"\"Call fn once, retrying up to `retries` times on RuntimeError.\"\"\"\n-    last_err = None\n-    for attempt in range(retries + 1):\n+    for attempt in range(retries):\n         try:\n             return fn()\n         except RuntimeError as err:\n-            last_err = err\n-            if attempt == retries:\n-                raise\n-    raise last_err\n+            continue\n+    return None\n",
+    "test_output": "Ran 2 tests in 0.005s\n\nOK",
+    "touched_files": {
+      "retry.py": "\"\"\"Simple synchronous retry helper.\"\"\"\n\n\ndef run_with_retry(fn, retries: int = 3):\n    \"\"\"Call fn once, retrying up to `retries` times on RuntimeError.\"\"\"\n    for attempt in range(retries):\n        try:\n            return fn()\n        except RuntimeError as err:\n            continue\n    return None\n"
+    },
+    "caller_files": {}
+  }
+]

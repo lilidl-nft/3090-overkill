@@ -4,16 +4,18 @@
 
 An opinionated way to choose the best **engine + model** for real agent work on one RTX 3090.
 
-Most speed posts use a small window, an empty context and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools and keeps going for an hour. This repo measures that instead.
+Most speed posts use a small window, an empty context, prose perplexity (`PPL`), and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools, and keeps going for an hour. This repo measures that instead.
 
 ## The opinions
 
 1. **The PC is for gaming and AI, so the baseline is Windows.** The card also draws the desktop. Linux should do better, and results from Linux are very welcome.
 2. **The biggest window that is comfortable wins.** More window means less compaction, and compaction is where agents lose the thread. The target is **512K**. 1M can be made to run today, but it leaves the card too close to its limit.
-3. **An engine that can't call tools doesn't qualify**, however fast it is.
-4. **Speed counts with the context full**, not only reserved.
-5. **Finished tasks come first.** Setups are ranked by agent tasks passed, then by time. Tokens per second explain the result, they don't decide it.
-6. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
+3. **Hidden repo tests and declared KV precision beat prose PPL.** Every setup states its exact KV precision (`q8_0` preferred when VRAM allows) and is judged on hidden tests and full-context recall.
+4. **An engine that can't call tools doesn't qualify**, however fast it is.
+5. **Speed counts with the context full**, not only reserved.
+6. **Finished tasks come first.** Setups are ranked by agent tasks passed, then by time. Tokens per second explain the result, they don't decide it.
+7. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
+8. **Synthetic repros only — keep private projects private.** Every test and A/B script runs on minimal fictional fixtures, backed by an automated privacy check (`privacy.py`).
 
 [METHOD.md](METHOD.md) turns these into exact rules.
 
@@ -29,7 +31,7 @@ Most speed posts use a small window, an empty context and a short prompt. That m
 
 ## Run it on your setup
 
-You need an RTX 3090, Python 3.14, and an engine with an OpenAI-compatible server. The first two tests run on Windows or Linux. The agent tasks need Linux or WSL2.
+You need an RTX 3090, Python 3.14, and an engine with an OpenAI-compatible server. The first tests run on Windows or Linux. The agent tasks need Linux or WSL2.
 
 ```bash
 # 1. Start your engine with a 524288-token window, then:
@@ -40,20 +42,27 @@ python context.py http://127.0.0.1:PORT/v1 MODEL my-setup     # speed and recall
 bash agent/setup.sh
 python3 agent/run.py --label my-setup --model PROVIDER/MODEL --thinking high --out results/my-setup/agent.jsonl
 
-# 3. Copy results/_template/setup.json to results/my-setup/, fill it in, and build the table
+# 3. Optional: stateless diff-auditor A/B (bare diff vs touched files + callers, synthetic repo)
+python audit/run_ab.py http://127.0.0.1:PORT/v1 MODEL my-setup
+
+# 4. Copy results/_template/setup.json to results/my-setup/, fill it in, check privacy & build the table
+python report.py --check
 python report.py
 ```
 
-Then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the short checklist, and also explains how to propose a change to the method.
+Then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the short checklist, [SECURITY.md](SECURITY.md) covers data safety, and GitHub Actions automatically verifies schemas and privacy on every PR.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | `METHOD.md` | The rules, and what is still open |
+| `SECURITY.md`, `privacy.py` | Data-safety policy and automated PII / path / IP / secret scanner |
 | `tools.py` | Tool-calling test |
-| `context.py`, `prompts.json` | Full-context test |
+| `context.py`, `prompts.json` | Full-context test (growing conversation + branch) |
 | `agent/` | Six coding tasks with hidden tests, and the runner |
+| `audit/` | Optional stateless diff-auditor A/B (`bare` vs `full`) on minimal synthetic fixtures |
 | `engines/` | How each engine was started, one folder each |
 | `results/` | One folder per setup, with raw data |
-| `report.py` | Applies the rules and writes the table above |
+| `report.py` | Applies the rules, runs `privacy.py`, and writes the table above |
+| `tests/` | Offline integrity tests for privacy checks, grading rules, and audit parser |

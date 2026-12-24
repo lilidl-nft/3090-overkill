@@ -2,11 +2,11 @@
 
 ## Add a result
 
-1. Run the three tests in the README without changing the scripts.
-2. Create `results/ENGINE-WINDOW-OS/` with `setup.json` (from `results/_template`), `tools.jsonl`, `context.jsonl` and `agent.jsonl`. Partial results are fine and show as pending.
-3. If the engine is new, add `engines/NAME/` with the exact start command and what you had to do to build it.
-4. Run `python report.py` and commit the updated README.
-5. Look for your user name, paths, IPs and keys in the files before you push.
+1. Run the tests in the README without changing the scripts.
+2. Create `results/ENGINE-WINDOW-OS/` with `setup.json` (from `results/_template`), `tools.jsonl`, `context.jsonl`, and `agent.jsonl` (plus optional `audit_ab.jsonl`). Partial results are fine and show as pending.
+3. If the engine is new, add `engines/NAME/` with the exact start command and what you had to do to build it. Keep local servers bound to `127.0.0.1` (never `0.0.0.0`).
+4. Run `python report.py --check` (which validates schemas, method rules, and runs `privacy.py`), then `python report.py`, and commit the updated README.
+5. Never submit private project code, real diffs, raw session transcripts, personal emails, local user paths, LAN/Tailscale IPs, or keys. Use your GitHub `noreply` email for commits and minimal synthetic fixtures for any reproduction (see [SECURITY.md](SECURITY.md)).
 
 Results that make a favorite engine look bad are as welcome as the others.
 

@@ -3,6 +3,7 @@ Speed and recall with the context really filled, in one growing conversation, as
 read that many tokens cold, find five facts spread through them, then answer 16 different requests at T=1, one turn
 after another. At the end the last message is changed once ("branch"): an engine that can't step back reads it all again."""
 import argparse, json, pathlib, re, statistics as st, subprocess, threading, time, urllib.request, uuid
+from privacy import sanitize_text
 
 ap = argparse.ArgumentParser(); [ap.add_argument(a) for a in ("url", "model", "label")]
 ap.add_argument("--sizes", default="100000,240000,480000"); A = ap.parse_args()
@@ -33,6 +34,8 @@ def chat(messages, max_tokens, temp, seed):
                 if d.get("content") or think: last = time.perf_counter(); first = first or last
                 parts.append(d.get("content") or "")
     if first is None: raise RuntimeError("empty answer")
+    if "completion_tokens" not in usage or "prompt_tokens" not in usage:
+        raise RuntimeError("server omitted token usage in streaming response")
     n = usage["completion_tokens"]
     return dict(prompt=usage["prompt_tokens"], out=n, ttft=round(first - t0, 3), secs=round(last - first, 4),
                 tps=round((n - 1) / (last - first), 1) if n > 20 else None, reasoning_chars=thought, answer="".join(parts))
@@ -63,9 +66,14 @@ for size in map(int, A.sizes.split(",")):
             rec(kind="write", size=size, name=p["name"], group=p["kind"], correct=code(m["answer"]) == code(p["expect"]) if "expect" in p else None, **m)
         m = chat(talk[:-2] + [{"role": "user", "content": "In one line: what is a mutex?"}], 60, 0, 1); rec(kind="branch", size=size, **m)
     except Exception as e:   # the usual one: the engine kept a smaller window than it was asked for
-        rec(kind="failed", size=size, error=repr(e), body=e.read().decode("utf-8", "replace")[:500] if hasattr(e, "read") else ""); print(size, "FAILED", rows[-1]); continue
+        body = e.read().decode("utf-8", "replace")[:500] if hasattr(e, "read") else ""
+        rec(kind="failed", size=size, error=sanitize_text(repr(e)), body=sanitize_text(body)); print(size, "FAILED", rows[-1]); continue
     mine = [r for r in rows if r["size"] == size]; cold = mine[0]; w = [r for r in mine if r["kind"] == "write"]
     print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/5, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
     print("   writing", f"{st.mean(r['tps'] for r in w if r['tps']):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
     print("   exact edits", [r["correct"] for r in w if r["correct"] is not None])
-done.set(); g = list(zip(*gpu)); rec(kind="gpu", size=0, free_min_mib=min(g[0]), temp_max=max(g[1]), power_mean=round(st.mean(g[2]))); print(rows[-1])
+done.set()
+if gpu:
+    g = list(zip(*gpu)); rec(kind="gpu", size=0, free_min_mib=min(g[0]), temp_max=max(g[1]), power_mean=round(st.mean(g[2]))); print(rows[-1])
+else:
+    print("warning: nvidia-smi produced no GPU telemetry samples")

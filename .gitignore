@@ -1,7 +1,15 @@
 __pycache__/
+*.pyc
 *.log
+*.err.log
 *.gguf
+.env
+.env.*
+*.key
+*.pem
 turbo-run.cmd
+results/*/raw/
+results/*/session/
 agent/tasks/e_longctx/PROMPT.md
 agent/tasks/e_longctx/ref/
 agent/tasks/e_longctx/repo/

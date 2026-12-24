@@ -1,14 +1,17 @@
-"""run.py --label L --model provider/id --out results.jsonl [--tasks a,b] [--reps 3] [--thinking low]
+"""run.py --label L --model provider/id --out results.jsonl [--tasks a,b] [--reps 3] [--thinking high]
 Runs omp headless on a fresh git checkout per run, then grades it with hidden tests."""
-import argparse, glob, json, os, pathlib, re, shutil, statistics as st, subprocess, threading, time
+import argparse, glob, json, os, pathlib, re, shutil, statistics as st, subprocess, sys, threading, time
 from grade import grade
-HERE = pathlib.Path(__file__).resolve().parent; HOME = pathlib.Path.home()
+HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; HOME = pathlib.Path.home()
+if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
+from privacy import sanitize_text
 TASKS = ["a_bugfix", "b_feature", "c_tests", "d_refactor", "e_longctx", "f_hard"]
 ap = argparse.ArgumentParser()
 for a in ("label", "model", "out"): ap.add_argument("--" + a, required=True)
 ap.add_argument("--tasks", default=",".join(TASKS)); ap.add_argument("--reps", type=int, default=3); ap.add_argument("--first", type=int, default=1)
-ap.add_argument("--thinking", default="low"); ap.add_argument("--max-time", type=int, default=1200)
+ap.add_argument("--thinking", default="high"); ap.add_argument("--max-time", type=int, default=1200)
 ap.add_argument("--config", default=str(HERE / "overlay.yml"))
+ap.add_argument("--retry-api", action="store_true", help="Retry transient remote API errors with exponential backoff")
 A = ap.parse_args()
 A.config = str(pathlib.Path(A.config).resolve())
 
@@ -33,7 +36,7 @@ def session(d):
             for k, s in (("input", "input"), ("output", "output"), ("cache_read", "cacheRead"), ("reasoning", "reasoningTokens")): r[k] += u.get(s) or 0
             r["cost"] += (u.get("cost") or {}).get("total") or 0
             r["max_prompt"] = max(r["max_prompt"], (u.get("input") or 0) + (u.get("cacheRead") or 0))
-            if m.get("stopReason") not in ("stop", "toolUse"): r["stop"].append([m.get("stopReason"), str(m.get("errorMessage"))[:300]])
+            if m.get("stopReason") not in ("stop", "toolUse"): r["stop"].append([m.get("stopReason"), sanitize_text(str(m.get("errorMessage"))[:300])])
             t, d_ = m.get("ttft"), m.get("duration")
             if t:
                 r["ttft_ms"].append(round(t))
@@ -61,9 +64,9 @@ for rep in range(A.first, A.first + A.reps):
           wall = round(time.time() - t0, 1); stop.set(); th.join()
           s = session(base / "session"); g = grade(task, work)
           diff = subprocess.run("git add -AN; git diff --stat | tail -1", shell=True, cwd=work, capture_output=True, text=True).stdout.strip()
-          row = dict(label=A.label, model=A.model, thinking=A.thinking, task=task, rep=rep, passed=g["passed"], score=g["score"], detail=g["detail"], rc=rc, wall_s=wall, vram_free_min_mib=low[0], diff=diff, time=int(t0), **s)
+          row = dict(label=A.label, model=A.model, thinking=A.thinking, task=task, rep=rep, passed=g["passed"], score=g["score"], detail=sanitize_text(g["detail"]), rc=rc, wall_s=wall, vram_free_min_mib=low[0], diff=diff, time=int(t0), **s)
           api_err = isinstance(rc, str) or (rc != 0 and not s["turns"]) or (not g["passed"] and any(x[0] == "error" and "loop" not in x[1].lower() for x in s["stop"]))
-          if not (api_err and A.model.startswith("opencode-go/")) or attempt == 5: break
+          if not (api_err and A.retry_api) or attempt == 5: break
           print(f"retry {task}-{rep} attempt {attempt}: rc={rc} stop={s['stop'][:1]}", flush=True); time.sleep(15 * 2 ** (attempt - 1))
         row["attempts"] = attempt
         with open(A.out, "a") as f: f.write(json.dumps(row) + "\n")
