@@ -1,4 +1,4 @@
-# agentic-3090
+# 3090-slay
 
 An opinionated way to choose the best **engine + model** for real agent work on one RTX 3090.
 
