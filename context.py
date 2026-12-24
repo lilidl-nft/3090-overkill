@@ -1,6 +1,7 @@
 """context.py URL MODEL LABEL [--sizes 100000,240000,480000]      URL ends in /v1
 Speed and recall with the context really filled, in one growing conversation, as an agent does it. For each size:
-read that many tokens cold, find 20 facts spread through them, then answer 16 different requests at T=1, one turn
+read that many tokens cold, find 20 facts spread through them (each sits among thousands
+of lookalike sentences) and 20 distinct ones (each names its own city), then answer 16 different requests at T=1, one turn
 after another. At the end the last message is changed once ("branch"): some engines then read part of it, or all of it, again."""
 import argparse, json, pathlib, re, statistics as st, subprocess, threading, time, urllib.request, uuid
 from privacy import sanitize_text
@@ -42,7 +43,11 @@ def chat(messages, max_tokens, temp, seed):
 
 
 def section(i): return f"Section {i}. The team measured pump {i % 17} at {i * 37 % 911} units, compared it with pump {i % 13} and wrote down that valve {i * 7 % 101} needed attention before day {i % 29 + 1}."
+CITIES = "Lisbon Oslo Nairobi Quito Hanoi Dublin Cairo Lima Tallinn Osaka Prague Dakar Toronto Muscat Bergen Havana Riga Perth Seville Tunis".split()
 def code(t): m = re.search(r"```[^\n]*\n(.*?)\n?```", t, re.S); return "\n".join(x.rstrip() for x in (m.group(1) if m else t).strip().splitlines())
+def noted(i, total):   # the text, with 20 distinct facts at even distances
+    k = next((k for k in range(20) if i == int(total * (.03 + .05 * k))), None)
+    return section(i) if k is None else section(i) + f"\n\nThe storage room in {CITIES[k]} opens with code {7919 * (k + 3) % 9000 + 1000}."
 def rec(**k):
     rows.append(k)
     (OUT / "context.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
@@ -53,7 +58,7 @@ for p in ASKS: chat(p["text"], 200, 1.0, 99)                                   #
 few, many = (chat("\n\n".join(map(section, range(1000, 1000 + n))), 8, 0, 1)["prompt"] for n in (100, 1100))
 per = (many - few) / 1000   # tokens per section on this server, without the fixed cost of its chat template
 for size in map(int, A.sizes.split(",")):
-    total = int(size / per); notes = uuid.uuid4().hex + "\n" + "\n\n".join(map(section, range(1, total)))   # unique first line: nothing is cached
+    total = int(size / per); notes = uuid.uuid4().hex + "\n" + "\n\n".join(noted(i, total) for i in range(1, total))   # unique first line: nothing is cached
     talk = []
     def turn(text, max_tokens, temp, seed):
         talk.append({"role": "user", "content": text}); m = chat(talk, max_tokens, temp, seed)
@@ -62,6 +67,9 @@ for size in map(int, A.sizes.split(",")):
         for n, depth in enumerate([.5] + [round(.02 + .05 * k, 2) for k in range(20) if k != 10]):
             i = int(total * depth); m = turn((notes + "\n\n" if n == 0 else "") + f"How many units did the team measure in Section {i}? Answer with the number only.", 20, 0, 1)
             rec(kind="recall", size=size, depth=depth, cold=n == 0, correct=re.findall(r"\d+", m["answer"])[-1:] == [str(i * 37 % 911)], **m)
+        for k in sorted(range(20), key=lambda k: k * 7 % 20):   # mixed order, so the answers don't follow the text
+            m = turn(f"What code opens the storage room in {CITIES[k]}? Answer with the number only.", 20, 0, 1)
+            rec(kind="fact", size=size, depth=round(.03 + .05 * k, 2), correct=re.findall(r"\d+", m["answer"])[-1:] == [str(7919 * (k + 3) % 9000 + 1000)], **m)
         for p in ASKS:
             m = turn("Ignore the notes for this one.\n\n" + p["text"], p.get("max", 700), 1.0, 1)
             rec(kind="write", size=size, name=p["name"], group=p["kind"], correct=code(m["answer"]) == code(p["expect"]) if "expect" in p else None, **m)
@@ -70,7 +78,7 @@ for size in map(int, A.sizes.split(",")):
         body = e.read().decode("utf-8", "replace")[:500] if hasattr(e, "read") else ""
         rec(kind="failed", size=size, error=sanitize_text(repr(e)), body=sanitize_text(body)); print(size, "FAILED", rows[-1]); continue
     mine = [r for r in rows if r["size"] == size]; cold = mine[0]; w = [r for r in mine if r["kind"] == "write"]
-    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/{sum(r['kind'] == 'recall' for r in mine)}, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
+    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/{sum(r['kind'] == 'recall' for r in mine)}, distinct facts {sum(r['correct'] for r in mine if r['kind'] == 'fact')}/20, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
     print("   writing", f"{st.mean(r['tps'] for r in w if r['tps']):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
     print("   exact edits", [r["correct"] for r in w if r["correct"] is not None])
 done.set()
