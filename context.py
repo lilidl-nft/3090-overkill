@@ -1,7 +1,7 @@
 """context.py URL MODEL LABEL [--sizes 100000,240000,480000]      URL ends in /v1
 Speed and recall with the context really filled, in one growing conversation, as an agent does it. For each size:
 read that many tokens cold, find five facts spread through them, then answer 16 different requests at T=1, one turn
-after another. At the end the last message is changed once ("branch"): an engine that can't step back reads it all again."""
+after another. At the end the last message is changed once ("branch"): some engines then read part of it, or all of it, again."""
 import argparse, json, pathlib, re, statistics as st, subprocess, threading, time, urllib.request, uuid
 from privacy import sanitize_text
 

@@ -19,7 +19,7 @@ A setup has to pass all of these before it is ranked.
 1. Agent tasks passed. Each task has the same weight (average pass rate across the six tasks, so extra repetitions on one task do not skew the rank).
 2. Time to do each task once, on average.
 
-Reading and writing speed at 480K are reported next to it and don't change the order. `context.py` also reports how long the next turn takes to start, and how long it takes after the last message is changed (`branch`). Some engines can't step back and read the whole context again.
+Reading and writing speed at 480K are reported next to it and don't change the order. `context.py` also reports how long the next turn takes to start, and how long it takes after the last message is changed (`branch`). Some engines have to read part of the context again, or all of it.
 
 ## Why hidden repo tests + KV precision instead of prose PPL
 
