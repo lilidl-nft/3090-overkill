@@ -12,9 +12,9 @@
   "driver": "621.47",
   "cpu_ram": "Ryzen 9 9950X, 128 GB",
   "display_on_this_gpu": true,
-  "harness": "omp (version not recorded)",
+  "harness": "omp 19.8.11",
   "start": "engines/glimmer-turbo-win/start-turbo.ps1",
   "changed_from_default": "the engine's own 512K preset; temperature 0 for the agent tasks",
   "date": "2026-12-24",
-  "notes": "Agent tasks were run before this repo existed: b_feature and f_hard have 5 repetitions, the rest 3. extra/ holds the same tasks at temperature 1."
+  "notes": "b_feature and f_hard have 5 repetitions, the rest 3. extra/agent-high-t0-older-omp-settings.jsonl is an earlier run (21 of 22) made before agent/omp-config.yml took its present form. The other files in extra/ are at temperature 1, also with the older settings."
 }
