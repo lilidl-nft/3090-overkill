@@ -16,5 +16,5 @@
   "start": "engines/glimmer-turbo-win/start-turbo.ps1",
   "changed_from_default": "the engine's own 512K preset; temperature 0 for the agent tasks",
   "date": "2026-12-24",
-  "notes": "b_feature and f_hard have 5 repetitions, the rest 3. extra/agent-high-t0-older-omp-settings.jsonl is an earlier run (21 of 22) made before agent/omp-config.yml took its present form. The other files in extra/ are at temperature 1, also with the older settings."
+  "notes": "extra/context-first-run.jsonl is an earlier full-context run without the distinct facts; it went down to 619 MiB free. b_feature and f_hard have 5 repetitions, the rest 3. extra/agent-high-t0-older-omp-settings.jsonl is an earlier run (21 of 22) made before agent/omp-config.yml took its present form. The other files in extra/ are at temperature 1, also with the older settings."
 }

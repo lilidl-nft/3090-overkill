@@ -16,5 +16,5 @@
   "start": "engines/sneo/start-sneo.ps1 -Bits 8",
   "changed_from_default": "context window 524288, contextBits 8 (default 16), vision off, LAN port closed; temperature 0 for the agent tasks",
   "date": "2026-12-24",
-  "notes": "With the default 16 bits the engine kept 503,808 tokens and left 599 MiB free. b_feature and f_hard have 5 repetitions, the rest 3."
+  "notes": "extra/context-first-run.jsonl is an earlier full-context run without the distinct facts. With the default 16 bits the engine kept 503,808 tokens and left 599 MiB free. b_feature and f_hard have 5 repetitions, the rest 3."
 }
