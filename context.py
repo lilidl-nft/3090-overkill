@@ -1,6 +1,6 @@
 """context.py URL MODEL LABEL [--sizes 100000,240000,480000]      URL ends in /v1
 Speed and recall with the context really filled, in one growing conversation, as an agent does it. For each size:
-read that many tokens cold, find five facts spread through them, then answer 16 different requests at T=1, one turn
+read that many tokens cold, find 20 facts spread through them, then answer 16 different requests at T=1, one turn
 after another. At the end the last message is changed once ("branch"): some engines then read part of it, or all of it, again."""
 import argparse, json, pathlib, re, statistics as st, subprocess, threading, time, urllib.request, uuid
 from privacy import sanitize_text
@@ -50,7 +50,8 @@ def rec(**k):
 
 threading.Thread(target=poll, daemon=True).start()
 for p in ASKS: chat(p["text"], 200, 1.0, 99)                                   # warm-up, not recorded
-per = chat("\n\n".join(map(section, range(1000, 1100))), 8, 0, 1)["prompt"] / 100   # tokens per section on this server
+few, many = (chat("\n\n".join(map(section, range(1000, 1000 + n))), 8, 0, 1)["prompt"] for n in (100, 1100))
+per = (many - few) / 1000   # tokens per section on this server, without the fixed cost of its chat template
 for size in map(int, A.sizes.split(",")):
     total = int(size / per); notes = uuid.uuid4().hex + "\n" + "\n\n".join(map(section, range(1, total)))   # unique first line: nothing is cached
     talk = []
@@ -58,7 +59,7 @@ for size in map(int, A.sizes.split(",")):
         talk.append({"role": "user", "content": text}); m = chat(talk, max_tokens, temp, seed)
         talk.append({"role": "assistant", "content": m["answer"]}); return m
     try:
-        for n, depth in enumerate((.5, .02, .25, .75, .98)):
+        for n, depth in enumerate([.5] + [round(.02 + .05 * k, 2) for k in range(20) if k != 10]):
             i = int(total * depth); m = turn((notes + "\n\n" if n == 0 else "") + f"How many units did the team measure in Section {i}? Answer with the number only.", 20, 0, 1)
             rec(kind="recall", size=size, depth=depth, cold=n == 0, correct=re.findall(r"\d+", m["answer"])[-1:] == [str(i * 37 % 911)], **m)
         for p in ASKS:
@@ -69,7 +70,7 @@ for size in map(int, A.sizes.split(",")):
         body = e.read().decode("utf-8", "replace")[:500] if hasattr(e, "read") else ""
         rec(kind="failed", size=size, error=sanitize_text(repr(e)), body=sanitize_text(body)); print(size, "FAILED", rows[-1]); continue
     mine = [r for r in rows if r["size"] == size]; cold = mine[0]; w = [r for r in mine if r["kind"] == "write"]
-    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/5, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
+    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/{sum(r['kind'] == 'recall' for r in mine)}, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
     print("   writing", f"{st.mean(r['tps'] for r in w if r['tps']):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
     print("   exact edits", [r["correct"] for r in w if r["correct"] is not None])
 done.set()
