@@ -1,0 +1,77 @@
+# The omp settings used for the published results, without looks and personal preferences.
+# They turn off tools and helpers that the tasks don't need. overlay.yml sets the temperature and the compaction threshold.
+update:
+  auto: false
+defaultThinkingLevel: low
+thinkingBudgets:
+  minimal: 0
+  low: 1024
+  high: 8192
+  xhigh: 16384
+textVerbosity: low
+personality: pragmatic
+temperature: 0.4
+providers:
+  cacheWarming: off
+title:
+  generator: tiny
+  refreshOnReplan: false
+recap:
+  enabled: false
+models:
+  noJudge: true
+  noSpotlight: true
+  offline: true
+ttsr:
+  judge: off
+compaction:
+  enabled: true
+  thresholdTokens: 140000
+  keepRecentTokens: 12000
+  methodOrder:
+    - soft
+  idleEnabled: false
+  asyncEnabled: false
+  supersedeReads: true
+  dropUseless: true
+shellMinimizer:
+  enabled: true
+  sourceOutlineLevel: aggressive
+read:
+  summarize:
+    enabled: true
+browser:
+  enabled: false
+eval:
+  py: false
+  js: false
+todo:
+  enabled: false
+  reminders: false
+find:
+  enabled: off
+web_search:
+  enabled: false
+fetch:
+  enabled: false
+lsp:
+  enabled: false
+debug:
+  enabled: false
+launch:
+  enabled: false
+archive:
+  enabled: false
+commit:
+  enabled: false
+ask:
+  enabled: false
+out:
+  enabled: false
+astEdit:
+  enabled: false
+disassembler:
+  backend: none
+tools:
+  intentTracing: false
+  commands: false

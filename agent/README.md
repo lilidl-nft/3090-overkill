@@ -2,7 +2,8 @@
 
 1. Install omp on Linux or WSL2. If it isn't in your `PATH`, set `OMP=/path/to/omp`.
 2. Run `bash setup.sh` once. It builds the long task and checks the grader.
-3. Add your engine to `~/.omp/agent/models.yml`:
+3. Make a separate omp folder, so your own settings stay as they are: `mkdir ~/overkill-omp && cp omp-config.yml ~/overkill-omp/config.yml`, then `export PI_CODING_AGENT_DIR=~/overkill-omp`.
+4. Describe your engine in `~/overkill-omp/models.yml`:
 
 ```yaml
 providers:

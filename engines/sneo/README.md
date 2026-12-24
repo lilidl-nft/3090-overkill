@@ -5,4 +5,4 @@
 - Start: `powershell -ExecutionPolicy Bypass -File start-sneo.ps1 -Sneo C:\Sneo`. The script closes the port that Sneo opens to the local network by default.
 - The window it really kept is in `master.log`: look for `little video memory free`.
 - It answers only on 127.0.0.1. Use `engines/forward.py` to reach it from WSL2.
-- Not evaluated at 512K yet.
+- Use `-Bits 8` for the full 524,288 tokens. With the default 16 bits it kept 503,808 and left 599 MiB free.
