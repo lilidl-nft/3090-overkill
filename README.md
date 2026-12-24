@@ -1,4 +1,6 @@
-# 3090-slay
+# 3090-overkill
+
+*512K context on a 2020 GPU. Overkill? That's the point.*
 
 An opinionated way to choose the best **engine + model** for real agent work on one RTX 3090.
 
