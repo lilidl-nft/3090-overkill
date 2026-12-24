@@ -1,10 +1,27 @@
 [
  {
   "kind": "edit",
+  "name": "game",
+  "max": 1500,
+  "text": "<!DOCTYPE html>\n<html><head><title>Cube Runner</title><style>body{margin:0;overflow:hidden}#score{position:fixed;top:10px;left:10px;color:#fff;font:20px sans-serif}</style></head>\n<body><div id=\"score\">0</div>\n<script type=\"module\">\nimport * as THREE from \"https://unpkg.com/three@0.160.0/build/three.module.js\";\nconst PLAYER_SPEED = 0.15;\nconst PLAYER_COLOR = 0x00ff88;\nconst scene = new THREE.Scene();\nscene.background = new THREE.Color(0x101020);\nconst camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);\ncamera.position.set(0, 4, 8);\nconst renderer = new THREE.WebGLRenderer({ antialias: true });\nrenderer.setSize(innerWidth, innerHeight);\ndocument.body.appendChild(renderer.domElement);\nscene.add(new THREE.AmbientLight(0xffffff, 0.5));\nconst sun = new THREE.DirectionalLight(0xffffff, 1);\nsun.position.set(5, 10, 5);\nscene.add(sun);\nconst player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: PLAYER_COLOR }));\nscene.add(player);\nconst obstacles = [];\nconst keys = {};\nlet score = 0;\naddEventListener(\"keydown\", (e) => { keys[e.key] = true; });\naddEventListener(\"keyup\", (e) => { keys[e.key] = false; });\nfunction spawn() {\n  const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xff4444 }));\n  box.position.set((Math.random() - 0.5) * 10, 0, -60);\n  scene.add(box);\n  obstacles.push(box);\n}\nfunction step() {\n  if (keys[\"ArrowLeft\"]) player.position.x -= PLAYER_SPEED;\n  if (keys[\"ArrowRight\"]) player.position.x += PLAYER_SPEED;\n  if (Math.random() < 0.03) spawn();\n  for (const box of obstacles) {\n    box.position.z += 0.4;\n    if (box.position.distanceTo(player.position) < 1) { score = 0; }\n    if (box.position.z > 10) { box.position.z = -60; score += 1; }\n  }\n  document.getElementById(\"score\").textContent = score;\n  renderer.render(scene, camera);\n  requestAnimationFrame(step);\n}\nstep();\n</script></body></html>\n\nChange PLAYER_SPEED to 0.25 and PLAYER_COLOR to 0xffaa00. Change nothing else. Output only the complete file.",
+  "expect": "<!DOCTYPE html>\n<html><head><title>Cube Runner</title><style>body{margin:0;overflow:hidden}#score{position:fixed;top:10px;left:10px;color:#fff;font:20px sans-serif}</style></head>\n<body><div id=\"score\">0</div>\n<script type=\"module\">\nimport * as THREE from \"https://unpkg.com/three@0.160.0/build/three.module.js\";\nconst PLAYER_SPEED = 0.25;\nconst PLAYER_COLOR = 0xffaa00;\nconst scene = new THREE.Scene();\nscene.background = new THREE.Color(0x101020);\nconst camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);\ncamera.position.set(0, 4, 8);\nconst renderer = new THREE.WebGLRenderer({ antialias: true });\nrenderer.setSize(innerWidth, innerHeight);\ndocument.body.appendChild(renderer.domElement);\nscene.add(new THREE.AmbientLight(0xffffff, 0.5));\nconst sun = new THREE.DirectionalLight(0xffffff, 1);\nsun.position.set(5, 10, 5);\nscene.add(sun);\nconst player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: PLAYER_COLOR }));\nscene.add(player);\nconst obstacles = [];\nconst keys = {};\nlet score = 0;\naddEventListener(\"keydown\", (e) => { keys[e.key] = true; });\naddEventListener(\"keyup\", (e) => { keys[e.key] = false; });\nfunction spawn() {\n  const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xff4444 }));\n  box.position.set((Math.random() - 0.5) * 10, 0, -60);\n  scene.add(box);\n  obstacles.push(box);\n}\nfunction step() {\n  if (keys[\"ArrowLeft\"]) player.position.x -= PLAYER_SPEED;\n  if (keys[\"ArrowRight\"]) player.position.x += PLAYER_SPEED;\n  if (Math.random() < 0.03) spawn();\n  for (const box of obstacles) {\n    box.position.z += 0.4;\n    if (box.position.distanceTo(player.position) < 1) { score = 0; }\n    if (box.position.z > 10) { box.position.z = -60; score += 1; }\n  }\n  document.getElementById(\"score\").textContent = score;\n  renderer.render(scene, camera);\n  requestAnimationFrame(step);\n}\nstep();\n</script></body></html>"
+ },
+ {
+  "kind": "edit",
   "name": "rename",
   "max": 1500,
   "text": "\"\"\"A small stock ledger.\"\"\"\nfrom collections import defaultdict\n\n\nclass StockError(ValueError):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.items = defaultdict(int)\n        self.history = []\n\n    def receive(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        self.items[sku] += amount\n        self.history.append((\"in\", sku, amount))\n\n    def ship(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        if self.items[sku] < amount:\n            raise StockError(\"not enough stock for \" + sku)\n        self.items[sku] -= amount\n        self.history.append((\"out\", sku, amount))\n\n    def move(self, source, target, amount):\n        self.ship(source, amount)\n        self.receive(target, amount)\n\n    def total(self):\n        return sum(self.items.values())\n\n    def low(self, limit=5):\n        return sorted(sku for sku, amount in self.items.items() if amount < limit)\n\n    def report(self):\n        lines = []\n        for sku in sorted(self.items):\n            lines.append(f\"{sku}: {self.items[sku]}\")\n        lines.append(f\"total: {self.total()}\")\n        return \"\\n\".join(lines)\n\n\ndef main():\n    ledger = Ledger()\n    ledger.receive(\"bolt\", 40)\n    ledger.receive(\"nut\", 3)\n    ledger.ship(\"bolt\", 12)\n    ledger.move(\"bolt\", \"nut\", 4)\n    print(ledger.report())\n    print(\"low:\", ledger.low())\n\n\nif __name__ == \"__main__\":\n    main()\n\nRename the method `ship` to `dispatch` and update every call. Change nothing else. Output only the complete file.",
   "expect": "\"\"\"A small stock ledger.\"\"\"\nfrom collections import defaultdict\n\n\nclass StockError(ValueError):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.items = defaultdict(int)\n        self.history = []\n\n    def receive(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        self.items[sku] += amount\n        self.history.append((\"in\", sku, amount))\n\n    def dispatch(self, sku, amount):\n        if amount <= 0:\n            raise StockError(\"amount must be positive\")\n        if self.items[sku] < amount:\n            raise StockError(\"not enough stock for \" + sku)\n        self.items[sku] -= amount\n        self.history.append((\"out\", sku, amount))\n\n    def move(self, source, target, amount):\n        self.dispatch(source, amount)\n        self.receive(target, amount)\n\n    def total(self):\n        return sum(self.items.values())\n\n    def low(self, limit=5):\n        return sorted(sku for sku, amount in self.items.items() if amount < limit)\n\n    def report(self):\n        lines = []\n        for sku in sorted(self.items):\n            lines.append(f\"{sku}: {self.items[sku]}\")\n        lines.append(f\"total: {self.total()}\")\n        return \"\\n\".join(lines)\n\n\ndef main():\n    ledger = Ledger()\n    ledger.receive(\"bolt\", 40)\n    ledger.receive(\"nut\", 3)\n    ledger.dispatch(\"bolt\", 12)\n    ledger.move(\"bolt\", \"nut\", 4)\n    print(ledger.report())\n    print(\"low:\", ledger.low())\n\n\nif __name__ == \"__main__\":\n    main()"
+ },
+ {
+  "kind": "json",
+  "name": "users",
+  "text": "Output a JSON array of 12 fictional users with id, name, email, city, age and a list of two hobbies. Only JSON."
+ },
+ {
+  "kind": "json",
+  "name": "config",
+  "text": "Output one JSON object that configures a web shop: server, database, cache, payments, shipping zones and feature flags, with realistic nested values. Only JSON."
  },
  {
   "kind": "code",
@@ -15,6 +32,46 @@
   "kind": "code",
   "name": "csv",
   "text": "Write a CSV parser in JavaScript that handles quoted fields, escaped quotes and newlines inside quotes."
+ },
+ {
+  "kind": "math",
+  "name": "work",
+  "text": "A tank is filled by pipe A in 6 hours and by pipe B in 4 hours, and drained by pipe C in 12 hours. All three are open. How long does it take to fill the tank? Show every step."
+ },
+ {
+  "kind": "math",
+  "name": "integral",
+  "text": "Compute the integral of x^2 * e^x from 0 to 1. Show every step."
+ },
+ {
+  "kind": "shell",
+  "name": "logs",
+  "text": "Give me bash commands, each with a one-line explanation, to find the ten largest log files under /var/log, compress the ones older than 7 days and show the disk space freed."
+ },
+ {
+  "kind": "shell",
+  "name": "git",
+  "text": "Give me the git commands, each with a one-line explanation, to split my last commit in two, rebase on main and push the branch safely."
+ },
+ {
+  "kind": "explain",
+  "name": "quicksort",
+  "text": "Explain what this code does, step by step:\n\ndef q(a):\n    if len(a) < 2:\n        return a\n    p = a[len(a) // 2]\n    return q([x for x in a if x < p]) + [x for x in a if x == p] + q([x for x in a if x > p])"
+ },
+ {
+  "kind": "explain",
+  "name": "debounce",
+  "text": "Explain what this code does, step by step:\n\nfunction d(f, ms) {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(() => f(...a), ms);\n  };\n}"
+ },
+ {
+  "kind": "advice",
+  "name": "job",
+  "text": "I have two job offers: one pays more, the other lets me learn more. How should I decide?"
+ },
+ {
+  "kind": "advice",
+  "name": "sleep",
+  "text": "I wake up tired every day even though I sleep eight hours. What should I try first?"
  },
  {
   "kind": "prose",

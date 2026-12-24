@@ -1,6 +1,7 @@
 """context.py URL MODEL LABEL [--sizes 100000,240000,480000]      URL ends in /v1
-Speed and recall with the context really filled. For each size: read that many tokens cold, find five facts
-spread through them, then write five answers x 3 seeds at T=1 on top of the cached text."""
+Speed and recall with the context really filled, in one growing conversation, as an agent does it. For each size:
+read that many tokens cold, find five facts spread through them, then answer 16 different requests at T=1, one turn
+after another. At the end the last message is changed once ("branch"): an engine that can't step back reads it all again."""
 import argparse, json, pathlib, re, statistics as st, subprocess, threading, time, urllib.request, uuid
 
 ap = argparse.ArgumentParser(); [ap.add_argument(a) for a in ("url", "model", "label")]
@@ -16,8 +17,9 @@ def poll():
         time.sleep(1)
 
 
-def chat(text, max_tokens, temp, seed):
-    body = dict(model=A.model, messages=[{"role": "user", "content": text}], max_tokens=max_tokens, temperature=temp, top_p=.95, top_k=64, min_p=0, seed=seed,
+def chat(messages, max_tokens, temp, seed):
+    if isinstance(messages, str): messages = [{"role": "user", "content": messages}]
+    body = dict(model=A.model, messages=messages, max_tokens=max_tokens, temperature=temp, top_p=.95, top_k=64, min_p=0, seed=seed,
                 stream=True, stream_options={"include_usage": True}, reasoning_effort="none", chat_template_kwargs={"enable_thinking": False})
     req = urllib.request.Request(A.url.rstrip("/") + "/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     first = last = None; usage, parts, thought, t0 = {}, [], 0, time.perf_counter()
@@ -48,18 +50,22 @@ for p in ASKS: chat(p["text"], 200, 1.0, 99)                                   #
 per = chat("\n\n".join(map(section, range(1000, 1100))), 8, 0, 1)["prompt"] / 100   # tokens per section on this server
 for size in map(int, A.sizes.split(",")):
     total = int(size / per); notes = uuid.uuid4().hex + "\n" + "\n\n".join(map(section, range(1, total)))   # unique first line: nothing is cached
+    talk = []
+    def turn(text, max_tokens, temp, seed):
+        talk.append({"role": "user", "content": text}); m = chat(talk, max_tokens, temp, seed)
+        talk.append({"role": "assistant", "content": m["answer"]}); return m
     try:
         for n, depth in enumerate((.5, .02, .25, .75, .98)):
-            i = int(total * depth); m = chat(f"{notes}\n\nHow many units did the team measure in Section {i}? Answer with the number only.", 20, 0, 1)
+            i = int(total * depth); m = turn((notes + "\n\n" if n == 0 else "") + f"How many units did the team measure in Section {i}? Answer with the number only.", 20, 0, 1)
             rec(kind="recall", size=size, depth=depth, cold=n == 0, correct=re.findall(r"\d+", m["answer"])[-1:] == [str(i * 37 % 911)], **m)
-        for seed in (1, 2, 3):
-            for p in ASKS:
-                m = chat(notes + "\n\nIgnore the notes above.\n\n" + p["text"], p.get("max", 700), 1.0, seed)
-                rec(kind="write", size=size, name=p["name"], seed=seed, correct=code(m["answer"]) == code(p["expect"]) if "expect" in p else None, **m)
+        for p in ASKS:
+            m = turn("Ignore the notes for this one.\n\n" + p["text"], p.get("max", 700), 1.0, 1)
+            rec(kind="write", size=size, name=p["name"], group=p["kind"], correct=code(m["answer"]) == code(p["expect"]) if "expect" in p else None, **m)
+        m = chat(talk[:-2] + [{"role": "user", "content": "In one line: what is a mutex?"}], 60, 0, 1); rec(kind="branch", size=size, **m)
     except Exception as e:   # the usual one: the engine kept a smaller window than it was asked for
         rec(kind="failed", size=size, error=repr(e), body=e.read().decode("utf-8", "replace")[:500] if hasattr(e, "read") else ""); print(size, "FAILED", rows[-1]); continue
     mine = [r for r in rows if r["size"] == size]; cold = mine[0]; w = [r for r in mine if r["kind"] == "write"]
-    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/5, warm first token {st.median(r['ttft'] for r in w):.2f} s")
-    for name in dict.fromkeys(r["name"] for r in w):
-        print(f"   {name:9}", *[r["tps"] for r in w if r["name"] == name], "tok/s")
+    print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/5, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
+    print("   writing", f"{st.mean(r['tps'] for r in w if r['tps']):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
+    print("   exact edits", [r["correct"] for r in w if r["correct"] is not None])
 done.set(); g = list(zip(*gpu)); rec(kind="gpu", size=0, free_min_mib=min(g[0]), temp_max=max(g[1]), power_mean=round(st.mean(g[2]))); print(rows[-1])

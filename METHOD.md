@@ -11,7 +11,7 @@ A setup has to pass all of these before it is ranked.
 | Window | The engine really holds 524,288 tokens. Some engines shrink the window without an error, so check the engine's log. `context.py` also fills it to 480K. |
 | Headroom | At least 700 MiB of video memory stay free at the worst moment, with the desktop on the same card. 1,000 MiB or more is the goal. Below that, Windows can move memory to system RAM and speed collapses. |
 | Tools | `tools.py`: each case passes at least 4 of 5 times, streaming and not streaming. Cases: a simple call, nested arguments, exact file content, no call when none is needed, and a chain of two calls. |
-| Full context | `context.py`: at 100K, 240K and 480K, at least 4 of 5 facts spread through the text are found. |
+| Full context | `context.py`: at 100K, 240K and 480K, at least 4 of 5 facts spread through the text are found. The test is one growing conversation, as an agent does it. |
 | Agent run | All six tasks were run at least 3 times each. |
 
 ## Ranking
@@ -19,7 +19,7 @@ A setup has to pass all of these before it is ranked.
 1. Agent tasks passed. Each task has the same weight.
 2. Time to do each task once, on average.
 
-Reading and writing speed at 480K are reported next to it and don't change the order.
+Reading and writing speed at 480K are reported next to it and don't change the order. `context.py` also reports how long the next turn takes to start, and how long it takes after the last message is changed (`branch`). Some engines can't step back and read the whole context again.
 
 ## The agent tasks
 
