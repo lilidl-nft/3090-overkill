@@ -11,7 +11,7 @@ A setup has to pass all of these before it is ranked.
 | Window | The engine really holds 524,288 tokens. Some engines shrink the window without an error, so check the engine's log. `context.py` also verifies the server reports at least 460,000 actual `prompt_tokens` at the 480K step. |
 | Headroom | At least 700 MiB of video memory stay free at the worst moment, with the desktop on the same card. 1,000 MiB or more is the goal. Below that, Windows can move memory to system RAM and speed collapses. |
 | Tools | `tools.py`: each case passes at least 4 of 5 times, streaming and not streaming. Cases: a simple call, nested arguments, exact file content, no call when none is needed, and a chain of two calls. |
-| Full context | `context.py`: at 100K, 240K and 480K, at least 4 of 5 facts spread through the text are found with zero failed sizes. The test is one growing conversation, as an agent does it. |
+| Full context | `context.py`: at 100K, 240K and 480K, at least 16 of 20 facts spread through the text are found with zero failed sizes. The test is one growing conversation, as an agent does it. |
 | Agent run | All six tasks were run at least 3 times each. |
 
 ## Ranking
@@ -64,4 +64,4 @@ When evaluating a local model as a single-shot stateless code auditor (for examp
 - Three repetitions show large differences, not small ones, and `T=0` runs can repeat identically.
 - The filler text in `context.py` is regular, so the recall test is easier than a real project.
 - The tasks are public, so future models may have seen them.
-- The thresholds (700 MiB, 4 of 5) are judgement calls.
+- The thresholds (700 MiB, 4 of 5 tool calls, 16 of 20 facts) are judgement calls.

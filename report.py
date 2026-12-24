@@ -37,7 +37,8 @@ def read(d):
     failed_sizes = {r["size"] for r in ctx_runs if r.get("kind") == "failed"}
     recall_sizes = sorted({r["size"] for r in ctx_runs if r.get("kind") == "recall"})
     full = max(recall_sizes, default=0)
-    recall = {z: sum(bool(r.get("correct")) for r in ctx_runs if r["size"] == z and r.get("kind") == "recall") for z in recall_sizes}
+    found = {z: [bool(r.get("correct")) for r in ctx if r["size"] == z and r["kind"] == "recall"] for z in sizes}
+    recall = {z: sum(v) / max(len(v), 1) for z, v in found.items()}
     cold_rows = [r for r in ctx_runs if r["size"] == full and r.get("cold") and r.get("kind") == "recall"]
     actual_full_prompt = max((r.get("prompt") or 0 for r in cold_rows), default=0)
     if ctx_runs:
