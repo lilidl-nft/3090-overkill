@@ -70,6 +70,7 @@ class TestReportGates(unittest.TestCase):
                 for n in range(5):
                     # Engine claims 200 OK at size=480000 but actually only processed 32000 tokens
                     rows.append({"kind": "recall", "size": size, "cold": n == 0, "prompt": 32000, "ttft": 2.0, "correct": True})
+                    rows.append({"kind": "fact", "size": size, "correct": True})
             rows.append({"kind": "gpu", "size": 0, "free_min_mib": 1200})
             (d / "context.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
             res = report.read(d)
@@ -82,11 +83,31 @@ class TestReportGates(unittest.TestCase):
             rows = []
             for size in (100000, 240000, 480000):
                 for n in range(5):
-                    rows.append({"kind": "recall", "size": size, "cold": n == 0, "prompt": size + 120, "ttft": 10.0, "correct": True})
+                    rows.append({"kind": "recall", "size": size, "cold": n == 0, "prompt": size + 120, "ttft": 10.0, "correct": False})   # lookalike facts don't decide
+                    rows.append({"kind": "fact", "size": size, "correct": True})
             rows.append({"kind": "gpu", "size": 0, "free_min_mib": 1100})
             (d / "context.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
             res = report.read(d)
             self.assertTrue(res["gates"]["full context"])
+            self.assertIsNone(res["gates"]["writing at 480K"])
+
+    def test_writing_gate_needs_13_of_16_real_answers(self):
+        for answered, expected in ((16, True), (13, True), (12, False), (0, False)):
+            with tempfile.TemporaryDirectory() as tmp:
+                d = pathlib.Path(tmp)
+                self._write_setup(d)
+                rows = [{"kind": "write", "size": 480000, "tps": 90.0 if n < answered else None} for n in range(16)]
+                (d / "context.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+                self.assertEqual(report.read(d)["gates"]["writing at 480K"], expected, answered)
+
+    def test_up_to_3_of_22_is_a_tie_and_time_decides(self):
+        def setup(name, passed, minutes, ok=True):
+            return {"name": name, "passed": passed / 22, "minutes": minutes, "gates": {"tools": ok}}
+        order = lambda *s: [r["name"] for r in report.ranked(list(s))]
+        self.assertEqual(order(setup("slow", 21, 12), setup("fast", 18, 7)), ["fast", "slow"])
+        self.assertEqual(order(setup("best", 22, 12), setup("fast", 18, 7)), ["best", "fast"])
+        self.assertEqual(order(setup("a", 22, 9), setup("b", 19, 8), setup("c", 16, 1)), ["b", "a", "c"])
+        self.assertEqual(order(setup("out", 22, 1, False), setup("in", 10, 20)), ["in", "out"])
 
 
 class TestAuditAB(unittest.TestCase):

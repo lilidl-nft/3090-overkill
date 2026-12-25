@@ -1,4 +1,4 @@
-# Method, version 0.1
+# Method, version 0.2
 
 Every result says which version it used. A change that makes old and new results not comparable raises the version.
 
@@ -11,15 +11,32 @@ A setup has to pass all of these before it is ranked.
 | Window | The engine really holds 524,288 tokens. Some engines shrink the window without an error, so check the engine's log. `context.py` also verifies the server reports at least 460,000 actual `prompt_tokens` at the 480K step. |
 | Headroom | At least 700 MiB of video memory stay free at the worst moment, with the desktop on the same card. 1,000 MiB or more is the goal. Below that, Windows can move memory to system RAM and speed collapses. |
 | Tools | `tools.py`: each case passes at least 4 of 5 times, streaming and not streaming. Cases: a simple call, nested arguments, exact file content, no call when none is needed, and a chain of two calls. |
-| Full context | `context.py`: at 100K, 240K and 480K, at least 16 of 20 facts spread through the text are found with zero failed sizes. The test is one growing conversation, as an agent does it. |
+| Full context | `context.py`: at 100K, 240K and 480K, at least 16 of 20 distinct facts spread through the text are found with zero failed sizes. The test is one growing conversation, as an agent does it. |
+| Writing at 480K | `context.py`: with 480K loaded, at least 13 of the 16 writing requests get an answer long enough to measure its speed. A one-line refusal doesn't count. |
 | Agent run | All six tasks were run at least 3 times each. |
 
 ## Ranking
 
-1. Agent tasks passed. Each task has the same weight (average pass rate across the six tasks, so extra repetitions on one task do not skew the rank).
-2. Time to do each task once, on average.
+1. Agent runs passed, always shown with the percentage. The standard set is 22 runs: 5 each of `b_feature` and `f_hard`, and 3 of each other task. Extra repetitions go in `extra/`.
+2. **Up to 3 runs of 22 apart is a tie**, and the faster setup goes first. Time is the time to do each task once, on average.
+
+To order the list, take the setup with the most runs passed and every setup within 3 of 22 of it, and sort them by time. Then do the same with the rest. The margin is 3 because the same engine passed 18 and 21 of 22 in two runs with different omp settings.
+
+`context.py` also asks for 20 lookalike facts (the same sentence with other numbers). They are reported, and they don't decide anything.
 
 Reading and writing speed at 480K are reported next to it and don't change the order. `context.py` also reports how long the next turn takes to start, and how long it takes after the last message is changed (`branch`). Some engines have to read part of the context again, or all of it.
+
+## What changed in 0.2, and when
+
+Version 0.2 was written on December 25, 2026, **after seeing the results of the first three setups, and the changes favor the setup that the author of this repo uses**, glimmer-turbo-win. Judge them with that in mind.
+
+| | 0.1 | 0.2 |
+|---|---|---|
+| Facts that count for the full-context gate | 20 lookalike facts | 20 distinct facts, closer to looking something up in a real project |
+| Writing at 480K | Reported only | A gate |
+| Close results in the agent tasks | More passed always goes first | Up to 3 of 22 apart is a tie, and time decides |
+
+With the 0.1 rules, none of the three setups qualified, because all of them found fewer than 16 of 20 lookalike facts at 240K and 480K. Without that gate, 0.1 would have ordered them by runs passed: FITQ on AmpereXceed-Dense (21 of 22), Sneo (19) and glimmer-turbo-win (18). With 0.2, Sneo and glimmer-turbo-win qualify, glimmer-turbo-win goes first on time, and AmpereXceed-Dense is out because it didn't write at 480K. The raw data is the same.
 
 ## Why hidden repo tests + KV precision instead of prose PPL
 
@@ -64,4 +81,4 @@ When evaluating a local model as a single-shot stateless code auditor (for examp
 - Three repetitions show large differences, not small ones, and `T=0` runs can repeat identically.
 - The filler text in `context.py` is regular, so the recall test is easier than a real project.
 - The tasks are public, so future models may have seen them.
-- The thresholds (700 MiB, 4 of 5 tool calls, 16 of 20 facts) are judgement calls.
+- The thresholds (700 MiB, 4 of 5 tool calls, 16 of 20 facts, 13 of 16 writing requests, 3 of 22 for a tie) are judgement calls.

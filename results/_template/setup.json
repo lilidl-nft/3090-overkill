@@ -1,5 +1,5 @@
 {
-  "method": "0.1",
+  "method": "0.2",
   "engine": "name and version or commit",
   "engine_url": "https://github.com/...",
   "model": "exact model file name",

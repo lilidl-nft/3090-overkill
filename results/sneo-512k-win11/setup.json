@@ -1,5 +1,5 @@
 {
-  "method": "0.1",
+  "method": "0.2",
   "engine": "Sneo (commit 56e399c)",
   "engine_url": "https://github.com/oscarsantanaarias/Sneo",
   "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",

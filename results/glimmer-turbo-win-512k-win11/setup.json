@@ -1,5 +1,5 @@
 {
-  "method": "0.1",
+  "method": "0.2",
   "engine": "glimmer-turbo-win v0.6.0",
   "engine_url": "https://github.com/ApatheticMioz/glimmer-turbo-win",
   "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",

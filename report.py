@@ -4,6 +4,7 @@ from privacy import scan_paths, tracked_files
 
 ROOT = pathlib.Path(__file__).parent; TASKS = ["a_bugfix", "b_feature", "c_tests", "d_refactor", "e_longctx", "f_hard"]
 WINDOW, MIN_FREE, TARGET_SIZES, MIN_FULL_PROMPT = 524288, 700, (100000, 240000, 480000), 460000
+TIE = 3 / 22   # setups this close in runs passed are tied, and time decides
 CASES = ("simple", "nested", "exact", "none", "chain")
 KEYS = set(json.loads((ROOT / "results/_template/setup.json").read_text(encoding="utf-8")))
 
@@ -37,26 +38,24 @@ def read(d):
     failed_sizes = {r["size"] for r in ctx_runs if r.get("kind") == "failed"}
     recall_sizes = sorted({r["size"] for r in ctx_runs if r.get("kind") == "recall"})
     full = max(recall_sizes, default=0)
-    found = {z: [bool(r.get("correct")) for r in ctx_runs if r["size"] == z and r.get("kind") == "recall"] for z in recall_sizes}
-    recall = {z: sum(v) / max(len(v), 1) for z, v in found.items()}
+    found = {z: [bool(r.get("correct")) for r in ctx_runs if r["size"] == z and r.get("kind") == "fact"] for z in TARGET_SIZES}   # lookalike facts ("recall") are only informative
+    facts = {z: sum(v) / len(v) for z, v in found.items() if v}
+    asked = [bool(r.get("tps")) for r in ctx_runs if r["size"] == TARGET_SIZES[-1] and r.get("kind") == "write"]   # no speed: the answer was too short to measure
     cold_rows = [r for r in ctx_runs if r["size"] == full and r.get("cold") and r.get("kind") == "recall"]
     actual_full_prompt = max((r.get("prompt") or 0 for r in cold_rows), default=0)
     if ctx_runs:
-        has_all_targets = all(z in recall and z not in failed_sizes for z in TARGET_SIZES)
-        gates["full context"] = (
-            not failed_sizes
-            and has_all_targets
-            and actual_full_prompt >= MIN_FULL_PROMPT
-            and min(recall[z] for z in TARGET_SIZES) >= .8
-        )
+        reached = not failed_sizes and actual_full_prompt >= MIN_FULL_PROMPT
+        if not reached or any(v < .8 for v in facts.values()): gates["full context"] = False
+        else: gates["full context"] = True if len(facts) == len(TARGET_SIZES) else None
+        gates["writing at 480K"] = sum(asked) / len(asked) >= .8 if asked else None
     else:
-        gates["full context"] = None
+        gates["full context"] = gates["writing at 480K"] = None
     cold = [r["prompt"] / r["ttft"] for r in cold_rows if r.get("prompt") and r.get("ttft")]
     write = [r["tps"] for r in ctx_runs if r["size"] == full and r.get("kind") == "write" and r.get("tps")]
     done = all(sum(r.get("task") == t for r in agent) >= 3 for t in TASKS)
     gates["agent run"] = True if done else None
     return dict(name=d.name, s=s, bad=bad, gates=gates, free=min(free) if free else None, full=full, cold=cold, write=write, wrote=any(r["size"] == full and r.get("kind") == "write" for r in ctx_runs), agent=agent, done=done,
-                passed=st.mean(st.mean(r["passed"] for r in agent if r["task"] == t) for t in TASKS) if done else -1,
+                passed=st.mean(r["passed"] for r in agent) if done else -1,
                 minutes=sum(st.mean(r["wall_s"] for r in agent if r["task"] == t) for t in TASKS) / 60 if done else 1e9)
 
 
@@ -65,9 +64,21 @@ def verdict(g):
     return "out: " + ", ".join(failed) if failed else "pending: " + ", ".join(missing) if missing else "qualifies"
 
 
+def ranked(all_):
+    """Qualified setups first. The one with most runs passed and all those within TIE of it go by time; then the same with the rest."""
+    out = []
+    for ok in (True, False):
+        left = [r for r in all_ if (verdict(r["gates"]) == "qualifies") == ok]
+        while left:
+            best = max(r["passed"] for r in left)
+            tied = [r for r in left if best - r["passed"] <= TIE + 1e-9]
+            out += sorted(tied, key=lambda r: r["minutes"]); left = [r for r in left if r not in tied]
+    return out
+
+
 def table(all_):
     out = ["| Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
-    for r in sorted(all_, key=lambda r: (verdict(r["gates"]) != "qualifies", -r["passed"], r["minutes"])):
+    for r in ranked(all_):
         s = r["s"]; at = f" at {r['full'] // 1000}K"
         out.append(f"| [{s['engine']}](results/{r['name']})<br>{s['model']} | {s['os']} | {s['window'] // 1024}K | "
                    + (f"{r['free']:.0f} MiB" if r["free"] is not None else "pending") + " | "

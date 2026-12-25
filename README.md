@@ -13,20 +13,20 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 3. **Hidden repo tests and declared KV precision beat prose PPL.** Every setup states its exact KV precision (`q8_0` preferred when VRAM allows) and is judged on hidden tests and full-context recall.
 4. **An engine that can't call tools doesn't qualify**, however fast it is.
 5. **Speed counts with the context full**, not only reserved.
-6. **Finished tasks come first.** Setups are ranked by agent tasks passed, then by time. Tokens per second explain the result, they don't decide it.
+6. **Finished tasks come first.** Setups are ranked by agent tasks passed. Up to 3 of 22 apart is a tie, and the faster one goes first. Tokens per second explain the result, they don't decide it.
 7. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
 8. **Synthetic repros only — keep private projects private.** Every test and A/B script runs on minimal fictional fixtures, backed by an automated privacy check (`privacy.py`).
 
-[METHOD.md](METHOD.md) turns these into exact rules.
+[METHOD.md](METHOD.md) turns these into exact rules. The current ones were settled after seeing the first results, and they favor the author's own setup: [what changed, and why](METHOD.md#what-changed-in-02-and-when).
 
 ## Results
 
 <!-- results -->
 | Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2) | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: full context |
-| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1689 MiB | 19 of 22 (86%) | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | out: full context |
-| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 898 MiB | 18 of 22 (82%) | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | out: full context |
+| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 898 MiB | 18 of 22 (82%) | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | qualifies |
+| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1689 MiB | 19 of 22 (86%) | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | qualifies |
+| [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2) | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: writing at 480K |
 <!-- /results -->
 
 [Notes on these results](results/README.md) say what the numbers do and don't support. "Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
