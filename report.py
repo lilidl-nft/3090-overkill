@@ -55,7 +55,7 @@ def read(d):
     write = [r["tps"] for r in ctx_runs if r["size"] == full and r.get("kind") == "write" and r.get("tps")]
     done = all(sum(r.get("task") == t for r in agent) >= 3 for t in TASKS)
     gates["agent run"] = True if done else None
-    return dict(name=d.name, s=s, bad=bad, gates=gates, free=min(free) if free else None, full=full, cold=cold, write=write, agent=agent, done=done,
+    return dict(name=d.name, s=s, bad=bad, gates=gates, free=min(free) if free else None, full=full, cold=cold, write=write, wrote=any(r["size"] == full and r.get("kind") == "write" for r in ctx_runs), agent=agent, done=done,
                 passed=st.mean(st.mean(r["passed"] for r in agent if r["task"] == t) for t in TASKS) if done else -1,
                 minutes=sum(st.mean(r["wall_s"] for r in agent if r["task"] == t) for t in TASKS) / 60 if done else 1e9)
 
@@ -73,7 +73,7 @@ def table(all_):
                    + (f"{r['free']:.0f} MiB" if r["free"] is not None else "pending") + " | "
                    + (f"{sum(x['passed'] for x in r['agent'])} of {len(r['agent'])} ({sum(x['passed'] for x in r['agent']) / len(r['agent']):.0%}) | {r['minutes']:.1f} min" if r["done"] else "pending | pending") + " | "
                    + (f"{r['cold'][0]:,.0f} tok/s{at}" if r["cold"] else "pending") + " | "
-                   + (f"{st.mean(r['write']):,.0f} tok/s{at}" if r["write"] else "pending") + f" | {verdict(r['gates'])} |")
+                   + (f"{st.mean(r['write']):,.0f} tok/s{at}" if r["write"] else f"failed{at}" if r["wrote"] else "pending") + f" | {verdict(r['gates'])} |")
     return "\n".join(out)
 
 

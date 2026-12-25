@@ -1,0 +1,20 @@
+{
+  "method": "0.1",
+  "engine": "AmpereXceed-Dense v0.8.2 (commit 1edf2c3)",
+  "engine_url": "https://github.com/wjsghk7664/AmpereXceed-Dense",
+  "model": "Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq",
+  "draft": "muse_glimmer_1_5_30b_dflash2_vtq_t4.gguf",
+  "window": 524288,
+  "kv": "int8",
+  "os": "Windows 11 (harness in WSL2)",
+  "gpu": "RTX 3090 24 GB",
+  "power_limit_w": 420,
+  "driver": "621.47",
+  "cpu_ram": "Ryzen 9 9950X, 128 GB",
+  "display_on_this_gpu": true,
+  "harness": "omp 19.8.11",
+  "start": "axd serve --model model.fitq --drafter muse_glimmer_1_5_30b_dflash2_vtq_t4.gguf --host 127.0.0.1 --port 18087 --ctx 524288 --max-slots 1 --kv-mode int8 --no-relax --device 0 --model-id muse-glimmer-1.5-30b-fitq",
+  "changed_from_default": "context window 524288 (default 4096), one slot, --no-relax (lossless speculative decoding), draft given explicitly; int8 context is the engine default; temperature 0 for the agent tasks",
+  "date": "2026-12-25",
+  "notes": "Weights: karwin7664/Muse-Glimmer-1.5-30B-FITQ-4.5bpw at revision 2dc93ba, format FITQ 1.0 (not 2.0), labelled 4.5 bpw; the engine reports 4.84 bpw effective. These are NOT the GGUF weights or the draft file used for glimmer-turbo-win and Sneo, so differences can come from the engine, the weights or the draft. Built from source with CUDA 13.5.79 and MSVC 14.50 for sm_86; 27 of 27 engine tests and kcheck passed. b_feature and f_hard have 5 repetitions, the rest 3. c_tests-3 failed by reaching the 32K output limit without writing the file. In e_longctx-1 the agent looked at the Python standard library (peeked_stdlib). Context test: at 480K all 16 writing requests got the same 12-token refusal, so there is no writing speed at 480K, and context.py stopped before it recorded its gpu row; an external 1 s log gives 768 MiB least free during that test. Lookalike answers at 240K and 480K also name the section, and the test reads the last number: ignoring the section number, 480K would be 1 of 20 instead of 0, and 240K stays at 12. extra/diag-long-context.jsonl is a later diagnosis after a clean restart, one new conversation of about 480K per request and no earlier turns: 7 of the planned 23 requests were done before the time limit, all answered. game and rename were exact, users and work were right, config and lru were on topic but cut by the 700-token limit (lru first commented on the prompt), csv first drifted into inventing hidden instructions in the notes and was then cut. The cause of the failure in the long conversation was not isolated. Least free memory in that diagnosis: 688 MiB, under the 700 MiB limit."
+}

@@ -79,7 +79,7 @@ for size in map(int, A.sizes.split(",")):
         rec(kind="failed", size=size, error=sanitize_text(repr(e)), body=sanitize_text(body)); print(size, "FAILED", rows[-1]); continue
     mine = [r for r in rows if r["size"] == size]; cold = mine[0]; w = [r for r in mine if r["kind"] == "write"]
     print(f"{size}: prompt {cold['prompt']}, cold read {cold['prompt'] / cold['ttft']:.0f} tok/s ({cold['ttft']:.0f} s), recall {sum(r['correct'] for r in mine if r['kind'] == 'recall')}/{sum(r['kind'] == 'recall' for r in mine)}, distinct facts {sum(r['correct'] for r in mine if r['kind'] == 'fact')}/20, next turn starts in {st.median(r['ttft'] for r in w):.2f} s, after changing the last message in {mine[-1]['ttft']:.1f} s")
-    print("   writing", f"{st.mean(r['tps'] for r in w if r['tps']):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
+    print("   writing", f"{st.mean([r['tps'] for r in w if r['tps']] or [0]):.0f} tok/s:", ", ".join(f"{r['name']} {r['tps']}" for r in w))
     print("   exact edits", [r["correct"] for r in w if r["correct"] is not None])
 done.set()
 if gpu:
