@@ -71,7 +71,7 @@ def table(all_):
         s = r["s"]; at = f" at {r['full'] // 1000}K"
         out.append(f"| [{s['engine']}](results/{r['name']})<br>{s['model']} | {s['os']} | {s['window'] // 1024}K | "
                    + (f"{r['free']:.0f} MiB" if r["free"] is not None else "pending") + " | "
-                   + (f"{sum(x['passed'] for x in r['agent'])} of {len(r['agent'])} | {r['minutes']:.1f} min" if r["done"] else "pending | pending") + " | "
+                   + (f"{sum(x['passed'] for x in r['agent'])} of {len(r['agent'])} ({sum(x['passed'] for x in r['agent']) / len(r['agent']):.0%}) | {r['minutes']:.1f} min" if r["done"] else "pending | pending") + " | "
                    + (f"{r['cold'][0]:,.0f} tok/s{at}" if r["cold"] else "pending") + " | "
                    + (f"{st.mean(r['write']):,.0f} tok/s{at}" if r["write"] else "pending") + f" | {verdict(r['gates'])} |")
     return "\n".join(out)

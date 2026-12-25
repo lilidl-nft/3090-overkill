@@ -24,8 +24,8 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 <!-- results -->
 | Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1689 MiB | 19 of 22 | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | out: full context |
-| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 898 MiB | 18 of 22 | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | out: full context |
+| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1689 MiB | 19 of 22 (86%) | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | out: full context |
+| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 898 MiB | 18 of 22 (82%) | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | out: full context |
 <!-- /results -->
 
 [Notes on these results](results/README.md) say what the numbers do and don't support. "Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.

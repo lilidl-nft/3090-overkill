@@ -1,5 +1,5 @@
 """run.py --label L --model provider/id --out results.jsonl [--tasks a,b] [--reps 3] [--thinking high]
-Runs omp headless on a fresh git checkout per run, then grades it with hidden tests."""
+Runs omp (or pi, with --harness pi) headless on a fresh git checkout per run, then grades it with hidden tests."""
 import argparse, glob, json, os, pathlib, re, shutil, statistics as st, subprocess, sys, threading, time
 from grade import grade
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; HOME = pathlib.Path.home()
@@ -11,6 +11,7 @@ for a in ("label", "model", "out"): ap.add_argument("--" + a, required=True)
 ap.add_argument("--tasks", default=",".join(TASKS)); ap.add_argument("--reps", type=int, default=3); ap.add_argument("--first", type=int, default=1)
 ap.add_argument("--thinking", default="high"); ap.add_argument("--max-time", type=int, default=1200)
 ap.add_argument("--config", default=str(HERE / "overlay.yml"))
+ap.add_argument("--harness", choices=("omp", "pi"), default="omp", help="pi has no --config or --max-time: set the temperature on the server")
 ap.add_argument("--retry-api", action="store_true", help="Retry transient remote API errors with exponential backoff")
 A = ap.parse_args()
 A.config = str(pathlib.Path(A.config).resolve())
@@ -58,13 +59,16 @@ for rep in range(A.first, A.first + A.reps):
           th = threading.Thread(target=watch, daemon=True); th.start(); t0 = time.time()
           cmd = [os.environ.get("OMP", "omp"), "-p", "--no-title", "--no-skills", "--no-extensions", "--model", A.model, "--thinking", A.thinking,
                  "--config", A.config, "--session-dir", str(base / "session"), "--max-time", str(A.max_time)]
+          if A.harness == "pi":   # PI may hold a command with arguments, for example "bun /path/to/cli.js"
+              cmd = [*os.environ.get("PI", "pi").split(), "-p", "--offline", "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-context-files", "--no-mcp", "--no-approve",
+                     "--model", A.model, "--thinking", A.thinking, "--session-dir", str(base / "session")]
           with open(HERE / "tasks" / task / "PROMPT.md") as i, open(base / "out.txt", "w") as o, open(base / "err.txt", "w") as e:
               try: rc = subprocess.run(cmd, cwd=work, stdin=i, stdout=o, stderr=e, timeout=A.max_time + 60).returncode
               except subprocess.TimeoutExpired: rc = "timeout"
           wall = round(time.time() - t0, 1); stop.set(); th.join()
           s = session(base / "session"); g = grade(task, work)
           diff = subprocess.run("git add -AN; git diff --stat | tail -1", shell=True, cwd=work, capture_output=True, text=True).stdout.strip()
-          row = dict(label=A.label, model=A.model, thinking=A.thinking, task=task, rep=rep, passed=g["passed"], score=g["score"], detail=sanitize_text(g["detail"]), rc=rc, wall_s=wall, vram_free_min_mib=low[0], diff=diff, time=int(t0), **s)
+          row = dict(label=A.label, harness=A.harness, model=A.model, thinking=A.thinking, task=task, rep=rep, passed=g["passed"], score=g["score"], detail=sanitize_text(g["detail"]), rc=rc, wall_s=wall, vram_free_min_mib=low[0], diff=diff, time=int(t0), **s)
           api_err = isinstance(rc, str) or (rc != 0 and not s["turns"]) or (not g["passed"] and any(x[0] == "error" and "loop" not in x[1].lower() for x in s["stop"]))
           if not (api_err and A.retry_api) or attempt == 5: break
           print(f"retry {task}-{rep} attempt {attempt}: rc={rc} stop={s['stop'][:1]}", flush=True); time.sleep(15 * 2 ** (attempt - 1))

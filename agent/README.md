@@ -29,3 +29,7 @@ providers:
 From WSL2, an engine on Windows is reached at the address that `ip route | awk '/default/ {print $3}'` prints. If the engine only answers on 127.0.0.1, run `python engines/forward.py THAT_IP:18092 ENGINE_PORT` on Windows and use port 18092.
 
 `overlay.yml` sets temperature 0. `overlay-meta-t1.yml` sets 1, for an extra run with `--config`.
+
+## Trying another harness
+
+The ranking uses omp. To see how much the harness matters, `run.py --harness pi` runs the same tasks with [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent). Add the engine to Pi's `models.json`, and set `PI` if the command isn't `pi`. Pi has no temperature option, so set it on the server (`start-turbo.ps1 -Temp 0`). Keep these files in `extra/`.
