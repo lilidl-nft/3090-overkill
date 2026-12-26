@@ -8,7 +8,7 @@
   "kv": "precision of the stored context, for example q8_0",
   "os": "Windows 11 or the Linux distribution",
   "gpu": "RTX 3090 24 GB",
-  "power_limit_w": 420,
+  "power_limit_w": 300,
   "driver": "000.00",
   "cpu_ram": "CPU model, GB of RAM",
   "display_on_this_gpu": true,

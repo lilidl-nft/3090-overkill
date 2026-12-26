@@ -25,6 +25,8 @@ December 24 and 25, 2026. One RTX 3090, one model, three engines, two harnesses.
 
 glimmer-turbo-win against Sneo compares engines, because the files are the same. AmpereXceed-Dense changes the weights and the draft too, so its differences can't be pinned on one part.
 
+**Everything in this report was measured at 420 W.** The method now caps the card at [300 W](METHOD.md#why-300-w), and the setups are being measured again at that limit.
+
 The PC: RTX 3090 at 420 W, Ryzen 9 9950X, 128 GB of RAM, Windows 11, with the desktop on the same card. omp 19.8.11 runs in WSL2. These are the versions we tested, and the engines change quickly: glimmer-turbo-win had already released v0.7.3 by December 25.
 
 ## How it was tested

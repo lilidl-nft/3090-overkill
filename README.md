@@ -14,12 +14,13 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 
 1. **The PC is for gaming and AI, so the baseline is Windows.** The card also draws the desktop. Linux should do better, and results from Linux are very welcome.
 2. **The biggest window that is comfortable wins.** More window means less compaction, and compaction is where agents lose the thread. The target is **512K**. 1M can be made to run today, but it leaves the card too close to its limit.
-3. **Hidden repo tests and declared KV precision beat prose PPL.** Every setup states its exact KV precision (`q8_0` preferred when VRAM allows) and is judged on hidden tests and full-context recall.
-4. **An engine that can't call tools doesn't qualify**, however fast it is.
-5. **Speed counts with the context full**, not only reserved.
-6. **Finished tasks come first.** Setups are ranked by agent tasks passed. Up to 3 of 22 apart is a tie, and the faster one goes first. Tokens per second explain the result, they don't decide it.
-7. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
-8. **Synthetic repros only — keep private projects private.** Every test and A/B script runs on minimal fictional fixtures, backed by an automated privacy check (`privacy.py`).
+3. **The card is capped at 300 W.** We tested four power limits, and 300 W is the author's sweet spot: 94% of the speed of 420 W, with a much cooler card. [The numbers](METHOD.md#why-300-w).
+4. **Hidden repo tests and declared KV precision beat prose PPL.** Every setup states its exact KV precision (`q8_0` preferred when VRAM allows) and is judged on hidden tests and full-context recall.
+5. **An engine that can't call tools doesn't qualify**, however fast it is.
+6. **Speed counts with the context full**, not only reserved.
+7. **Finished tasks come first.** Setups are ranked by agent tasks passed. Up to 3 of 22 apart is a tie, and the faster one goes first. Tokens per second explain the result, they don't decide it.
+8. **The harness is fixed**, [omp](https://github.com/can1357/oh-my-pi), so that only the engine and the model change.
+9. **Synthetic repros only — keep private projects private.** Every test and A/B script runs on minimal fictional fixtures, backed by an automated privacy check (`privacy.py`).
 
 [METHOD.md](METHOD.md) turns these into exact rules. The current ones were settled after seeing the first results, and they favor the author's own setup: [what changed, and why](METHOD.md#what-changed-in-02-and-when).
 
@@ -36,6 +37,8 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded. The first two are a tie in tasks passed, so time decides.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens: glimmer-turbo-win 250, 242 and 173 tokens per second; Sneo 198, 148 and 92; FITQ on AmpereXceed 123 and 87, then it failed."></picture>
+
+**These first results were measured at 420 W**, before the 300 W cap became a rule. The setups are being measured again at 300 W, so don't compare these times with a run at 300 W.
 
 "Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
 

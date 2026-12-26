@@ -52,6 +52,8 @@ Version 0.2 was written on December 25, 2026, **after seeing the results of the 
 
 With the 0.1 rules, none of the three setups qualified, because all of them found fewer than 16 of 20 lookalike facts at 240K and 480K. Without that gate, 0.1 would have ordered them by runs passed: FITQ on AmpereXceed-Dense (21 of 22), Sneo (19) and glimmer-turbo-win (18). With 0.2, Sneo and glimmer-turbo-win qualify, glimmer-turbo-win goes first on time, and AmpereXceed-Dense is out because it didn't write at 480K. The raw data is the same.
 
+The 300 W cap was added on December 26, 2026. It isn't about the ranking: the author wants the card to run cooler. The three setups above were measured at 420 W.
+
 ## Why hidden repo tests + KV precision instead of prose PPL
 
 Most local quantization reviews report prose perplexity (`PPL`) on a small window. That misses two failure modes that break real coding agents:
@@ -80,8 +82,26 @@ When evaluating a local model as a single-shot stateless code auditor (for examp
 
 `audit/run_ab.py` runs a reproducible **`bare` vs `full` A/B** on four minimal synthetic cases (`audit/cases.json`) using strict fail-closed JSON verdict parsing (`finish_reason == "stop"`, never parsing `reasoning_content`). Because the fixtures are synthetic, contributors can publish reproducible auditor numbers without exposing private projects.
 
+## Why 300 W
+
+This card leaves the factory with a 420 W limit. Other RTX 3090 models have their own, often 350 W. We tested lower limits to find the sweet spot:
+
+| Power limit | Speed | Against 420 W |
+|---:|---:|---:|
+| 420 W | 46.30 tok/s | 100% |
+| **300 W** | **43.53 tok/s** | **94%** |
+| 280 W | 42.65 tok/s | 92% |
+| 250 W | 40.12 tok/s | 87% |
+
+At 300 W the card really drew 106 W less and ran 10.8 °C cooler. **The author chose 300 W**: it gives up 6% of the speed for a card that runs much cooler during hours of agent work. Going lower keeps costing speed. This is a preference, not a law, so choose your own limit if you like, but write it down.
+
+This was one workload, and its raw data isn't in this repo. Other work, such as reading a very long context, may lose more or less.
+
+Set it from an administrator terminal, and again after a restart: `nvidia-smi -pl 300`.
+
 ## Rules for a fair comparison
 
+- Measure at 300 W, and record the limit in `setup.json`. Times at different limits aren't comparable. Tasks passed are.
 - One engine at a time, and nothing else using the card.
 - To compare engines, use the same model file, draft file and window. To compare models, keep the engine if you can.
 - Use the engine's recommended settings, and write down every change. If a setting favors one kind of text, report the default too.
