@@ -95,7 +95,33 @@ This card leaves the factory with a 420 W limit. Other RTX 3090 models have thei
 
 At 300 W the card really drew 106 W less and ran 10.8 °C cooler. **The author chose 300 W**: it gives up 6% of the speed for a card that runs much cooler during hours of agent work. Going lower keeps costing speed. This is a preference, not a law, so choose your own limit if you like, but write it down.
 
-This was one workload, and its raw data isn't in this repo. Other work, such as reading a very long context, may lose more or less.
+The test is from August 31, 2026, before this repo, with another engine and model:
+
+| | |
+|---|---|
+| Engine | SYV patched vLLM 0.27.1 |
+| Model | Qwen3.8-27B-Uncensored-W4A16-AutoRound |
+| Stored context | FP8 |
+| Speculative decoding | MTP, 3 tokens |
+| Prefix caching | On |
+| Largest context | 147,000 tokens |
+| GPU memory utilization | 93% |
+| Thinking | Off |
+
+```bash
+vllm bench serve \
+  --port 18021 \
+  --dataset-name random \
+  --random-input-len 109993 \
+  --random-output-len 256 \
+  --num-prompts 1 \
+  --max-concurrency 1 \
+  --ignore-eos \
+  --temperature 0 \
+  --seed 1234
+```
+
+So this is one request of about 110K random tokens with 256 tokens of answer. It isn't one of the setups in the results table, and its raw output isn't in this repo. Other engines and other work may lose more or less.
 
 Set it from an administrator terminal, and again after a restart: `nvidia-smi -pl 300`.
 
