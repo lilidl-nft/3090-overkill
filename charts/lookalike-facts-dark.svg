@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" role="img" aria-label="The fuller the context, the more lookalike facts get lost" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<rect width="760" height="384" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" role="img" aria-label="The fuller the context, the more lookalike facts get lost" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="450" fill="#0d1117"/>
 <text x="24.0" y="32.0" fill="#efefef" font-size="17" text-anchor="start" font-weight="600">The fuller the context, the more lookalike facts get lost</text>
-<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Found, of 20. All three engines found 20 of 20 distinct facts at every size</text>
+<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Found, of 20. Every setup here found 20 of 20 distinct facts at every size</text>
 <text x="24.0" y="82.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">100K tokens</text>
 <text x="180.0" y="107.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
 <path d="M190 94h396.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-396.0z" fill="#338ced"/>
@@ -9,29 +9,38 @@
 <text x="180.0" y="129.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
 <path d="M190 116h396.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-396.0z" fill="#e76624"/>
 <text x="598.0" y="129.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">20 of 20 (100%)</text>
-<text x="180.0" y="151.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<path d="M190 138h336.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-336.0z" fill="#00a888"/>
-<text x="538.0" y="151.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">17 of 20 (85%)</text>
-<path d="M190 91V160" stroke="#9c9c9c"/>
-<text x="24.0" y="188.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">240K tokens</text>
-<text x="180.0" y="213.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
-<path d="M190 200h296.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-296.0z" fill="#338ced"/>
-<text x="498.0" y="213.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">15 of 20 (75%)</text>
-<text x="180.0" y="235.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
-<path d="M190 222h296.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-296.0z" fill="#e76624"/>
+<text x="180.0" y="151.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<path d="M190 138h376.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-376.0z" fill="#9887ef"/>
+<text x="578.0" y="151.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">19 of 20 (95%)</text>
+<text x="180.0" y="173.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 160h376.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-376.0z" fill="#e24d8b"/>
+<text x="578.0" y="173.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">19 of 20 (95%)</text>
+<path d="M190 91V182" stroke="#9c9c9c"/>
+<text x="24.0" y="210.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">240K tokens</text>
+<text x="180.0" y="235.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 222h296.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-296.0z" fill="#338ced"/>
 <text x="498.0" y="235.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">15 of 20 (75%)</text>
-<text x="180.0" y="257.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<path d="M190 244h236.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.0z" fill="#00a888"/>
+<text x="180.0" y="257.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 244h236.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.0z" fill="#e76624"/>
 <text x="438.0" y="257.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">12 of 20 (60%)</text>
-<path d="M190 197V266" stroke="#9c9c9c"/>
-<text x="24.0" y="294.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">480K tokens</text>
-<text x="180.0" y="319.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
-<path d="M190 306h156.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-156.0z" fill="#338ced"/>
-<text x="358.0" y="319.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">8 of 20 (40%)</text>
-<text x="180.0" y="341.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
-<path d="M190 328h156.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-156.0z" fill="#e76624"/>
-<text x="358.0" y="341.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">8 of 20 (40%)</text>
-<text x="180.0" y="363.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<text x="198.0" y="363.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">0 of 20 (0%)</text>
-<path d="M190 303V372" stroke="#9c9c9c"/>
+<text x="180.0" y="279.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<path d="M190 266h236.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.0z" fill="#9887ef"/>
+<text x="438.0" y="279.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">12 of 20 (60%)</text>
+<text x="180.0" y="301.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 288h196.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-196.0z" fill="#e24d8b"/>
+<text x="398.0" y="301.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">10 of 20 (50%)</text>
+<path d="M190 219V310" stroke="#9c9c9c"/>
+<text x="24.0" y="338.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">480K tokens</text>
+<text x="180.0" y="363.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 350h136.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-136.0z" fill="#338ced"/>
+<text x="338.0" y="363.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">7 of 20 (35%)</text>
+<text x="180.0" y="385.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 372h156.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-156.0z" fill="#e76624"/>
+<text x="358.0" y="385.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">8 of 20 (40%)</text>
+<text x="180.0" y="407.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<text x="198.0" y="407.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">0 of 20 (0%)</text>
+<text x="180.0" y="429.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 416h136.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-136.0z" fill="#e24d8b"/>
+<text x="338.0" y="429.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">7 of 20 (35%)</text>
+<path d="M190 347V438" stroke="#9c9c9c"/>
 </svg>

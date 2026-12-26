@@ -1,18 +1,86 @@
 # What we tested and what we found
 
-December 24 and 25, 2026. One RTX 3090, one model, three engines, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
+December 24 to 26, 2026. One RTX 3090, one model, four engines, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
+
+There were two rounds. The first ran at 420 W. Then the method capped the card at [300 W](METHOD.md#why-300-w), and the second round ran at that limit. Compare times only inside a round.
 
 ## In short
 
-- **glimmer-turbo-win is the pick for this PC.** It solves about as many agent tasks as Sneo and takes 25% less time (7.3 against 9.8 minutes). With 480K tokens loaded it reads 1.7 times as fast and writes 1.9 times as fast.
-- **Sneo is close, and better in two things.** It leaves more video memory free, and the next turn of a long conversation starts sooner.
-- **FITQ on AmpereXceed-Dense passed the most tasks and still doesn't qualify.** It passed 21 of 22 (95%), but it answered none of the 16 writing requests in the 480K conversation.
-- **The failed tasks look like the model's mistakes, not the engine's.** The same bugs show up on different engines.
-- **omp and Pi came out about even** as harnesses.
+- **glimmer-turbo-win is the pick for this PC.** At 300 W it passed 21 of 22 tasks (95%) in 7.5 minutes per task set. Sneo took 10.4 minutes and Glimmer Forge 12.7.
+- **Glimmer Forge reads the fastest.** It reads 480K tokens from zero in 5.2 minutes, against 8.3 for glimmer-turbo-win. It writes more slowly, and that weighs more in the agent tasks.
+- **The Unsloth UD-Q4_K_XL weights didn't help here.** On Forge they passed 17 of 22 (77%), against 18 of 22 (82%) with Meta's INT4 file. That is no real difference.
+- **Sneo leaves the most video memory free**, about 2.9 GB at the worst moment.
+- **FITQ on AmpereXceed-Dense passed 21 of 22 (95%) in the first round and still doesn't qualify.** It answered none of the 16 writing requests in the 480K conversation.
+- **Most failed tasks look like the model's mistakes, not the engine's.** The same bugs show up on different engines.
 
-**Read this with care.** The author uses glimmer-turbo-win, and two ranking rules were set after seeing the results ([what changed](METHOD.md#what-changed-in-02-and-when)). Differences of one to three tasks are inside the noise.
+**Read this with care.** The author uses glimmer-turbo-win, and two ranking rules were set after seeing the first results ([what changed](METHOD.md#what-changed-in-02-and-when)). Differences of one to three tasks are inside the noise.
 
-## What was tested
+## The 300 W round
+
+| | glimmer-turbo-win | Sneo | Glimmer Forge | Glimmer Forge, Unsloth weights |
+|---|---|---|---|---|
+| Version | v0.6.0 | commit 56e399c | v0.2.3 | v0.2.3 |
+| Weights | INT4 Q4_K | The same file | The same file | UD-Q4_K_XL |
+| Precision of the stored context | 8 bits | 8 bits | 4 bits, and 8 in the sliding window | 4 bits, and 8 in the sliding window |
+
+All four use the same draft file and a window of 524,288 tokens. Forge ran with Profile 1 from its README. The PC, the harness and the tests are the ones [described below](#how-it-was-tested).
+
+### Agent tasks at 300 W
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="At 300 W, glimmer-turbo-win passed 21 of 22 runs (95%) in 7.5 minutes per task set, Sneo 17 of 22 (77%) in 10.4, Forge 18 of 22 (82%) in 12.7, and Forge with UD-Q4_K_XL 17 of 22 (77%) in 11.0."></picture>
+
+| Task | glimmer-turbo-win | Sneo | Forge | Forge, UD-Q4_K_XL |
+|---|---:|---:|---:|---:|
+| `a_bugfix` | 3 of 3 (100%), 23 s | 3 of 3 (100%), 29 s | 3 of 3 (100%), 37 s | 3 of 3 (100%), 37 s |
+| `b_feature` | 4 of 5 (80%), 51 s | 3 of 5 (60%), 63 s | 4 of 5 (80%), 86 s | 4 of 5 (80%), 95 s |
+| `c_tests` | 3 of 3 (100%), 81 s | 3 of 3 (100%), 144 s | 3 of 3 (100%), 241 s | 3 of 3 (100%), 137 s |
+| `d_refactor` | 3 of 3 (100%), 43 s | 3 of 3 (100%), 54 s | 3 of 3 (100%), 72 s | 3 of 3 (100%), 67 s |
+| `e_longctx` | 3 of 3 (100%), 116 s | 3 of 3 (100%), 158 s | 3 of 3 (100%), 113 s | 3 of 3 (100%), 123 s |
+| `f_hard` | 5 of 5 (100%), 137 s | 2 of 5 (40%), 177 s | 2 of 5 (40%), 215 s | 1 of 5 (20%), 200 s |
+| **All** | **21 of 22 (95%)** | **17 of 22 (77%)** | **18 of 22 (82%)** | **17 of 22 (77%)** |
+
+- **glimmer-turbo-win is 3 tasks ahead of Forge, which is a tie here, and it is faster.** Its lead over the other two is 4 tasks, one more than the tie margin.
+- **The gap comes from `f_hard`.** glimmer-turbo-win passed 5 of 5 this time and 3 of 5 in the first round, so part of it can be luck. Over both rounds it passed 39 of 44 (89%), and Sneo 36 of 44 (82%).
+- **Part of Forge's time in `c_tests` is the model writing more**, 55,000 tokens on average against 21,000 on glimmer-turbo-win. Without that task, glimmer-turbo-win still takes 29% less time.
+- **Tool calls work on all of them.** The first three passed 50 of 50 (100%). Forge with UD-Q4_K_XL passed 48 of 50 (96%): with one seed, streaming and not, it put two nested options one level too high.
+
+Every failed run finished normally and reported that its own tests passed. The five `b_feature` failures are the unknown-character bug [seen in the first round](#why-agent-tasks-failed). In `f_hard`, eight of the ten failures accept a malformed patch, one on Forge rejects a valid patch, and one on Sneo crashes on a patch it should reject.
+
+### Speed at 300 W
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens, at 300 W: glimmer-turbo-win 232, 217 and 164 tokens per second; Sneo 186, 138 and 92; Forge 203, 156 and 100."></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/cold-read-dark.svg"><img src="charts/cold-read-light.svg" alt="Minutes to read the context from zero, at 300 W. At 480K: glimmer-turbo-win 8.3, Sneo 14.2, Forge 5.2 with either file."></picture>
+
+| At 480K tokens | glimmer-turbo-win | Sneo | Forge | Forge, UD-Q4_K_XL |
+|---|---:|---:|---:|---:|
+| Reading from zero | 957 tok/s | 563 tok/s | 1,523 tok/s | 1,523 tok/s |
+| Writing | 164 tok/s | 92 tok/s | 100 tok/s | 106 tok/s |
+| Next turn starts in | 0.66 s | 0.18 s | 0.10 s | 0.10 s |
+| First token after changing the last message | 0.6 s | 25.9 s | 0.1 s | 0.1 s |
+| Least free memory in any test | 1,653 MiB | 2,941 MiB | 1,498 MiB | 1,813 MiB |
+
+The card never went above 71 °C in the full-context test.
+
+**The cap costs little.** Against its own run at 420 W, glimmer-turbo-win took 3% longer in the tasks, read 7% slower at 480K and wrote 6% slower. Sneo took 7% longer in the tasks, read 6% slower and wrote at the same speed.
+
+### Facts at 300 W
+
+All four found 20 of 20 (100%) distinct facts at the three sizes.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/lookalike-facts-dark.svg"><img src="charts/lookalike-facts-light.svg" alt="Lookalike facts found, of 20, at 100K, 240K and 480K: glimmer-turbo-win 20, 15 and 7; Sneo 20, 12 and 8; Forge 19, 12 and 0; Forge with UD-Q4_K_XL 19, 10 and 7."></picture>
+
+Forge with the INT4 file found none of the lookalike facts at 480K. Its 4-bit context could be the reason, but Forge with UD-Q4_K_XL uses the same 4 bits and found 7, as many as glimmer-turbo-win. So we don't know why.
+
+## The first round, at 420 W
+
+Three engines, and a second harness. **Everything from here to the end of this section was measured at 420 W.**
+
+- glimmer-turbo-win and Sneo were a tie in tasks passed, 18 and 19 of 22, and glimmer-turbo-win took 25% less time.
+- FITQ passed the most, 21 of 22, and is out.
+- omp and Pi came out about even as harnesses.
+
+### What was tested
 
 | | glimmer-turbo-win | Sneo | AmpereXceed-Dense |
 |---|---|---|---|
@@ -25,11 +93,9 @@ December 24 and 25, 2026. One RTX 3090, one model, three engines, two harnesses.
 
 glimmer-turbo-win against Sneo compares engines, because the files are the same. AmpereXceed-Dense changes the weights and the draft too, so its differences can't be pinned on one part.
 
-**Everything in this report was measured at 420 W.** The method now caps the card at [300 W](METHOD.md#why-300-w), and the setups are being measured again at that limit.
-
 The PC: RTX 3090 at 420 W, Ryzen 9 9950X, 128 GB of RAM, Windows 11, with the desktop on the same card. omp 19.8.11 runs in WSL2. These are the versions we tested, and the engines change quickly: glimmer-turbo-win had already released v0.7.3 by December 25.
 
-## How it was tested
+### How it was tested
 
 | Test | What it does | Settings |
 |---|---|---|
@@ -39,9 +105,9 @@ The PC: RTX 3090 at 420 W, Ryzen 9 9950X, 128 GB of RAM, Windows 11, with the de
 
 Only one engine was loaded at a time.
 
-## Agent tasks
+### Agent tasks
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="glimmer-turbo-win passed 18 of 22 runs (82%) in 7.3 minutes per task set, Sneo 19 of 22 (86%) in 9.8, and FITQ on AmpereXceed 21 of 22 (95%) in 12.1."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-420w-dark.svg"><img src="charts/agent-tasks-420w-light.svg" alt="glimmer-turbo-win passed 18 of 22 runs (82%) in 7.3 minutes per task set, Sneo 19 of 22 (86%) in 9.8, and FITQ on AmpereXceed 21 of 22 (95%) in 12.1."></picture>
 
 | Task | glimmer-turbo-win | Sneo | FITQ on AmpereXceed |
 |---|---:|---:|---:|
@@ -57,11 +123,11 @@ Only one engine was loaded at a time.
 - **Time does.** glimmer-turbo-win had the shortest average time in all six tasks.
 - **Tool calls work on all three.** Each passed 50 of 50 (100%) in the tools test.
 
-## Speed with the context full
+### Speed with the context full
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens: glimmer-turbo-win 250, 242 and 173 tokens per second; Sneo 198, 148 and 92; FITQ on AmpereXceed 123 and 87, then it failed."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-420w-dark.svg"><img src="charts/writing-speed-420w-light.svg" alt="Writing speed at 100K, 240K and 480K tokens: glimmer-turbo-win 250, 242 and 173 tokens per second; Sneo 198, 148 and 92; FITQ on AmpereXceed 123 and 87, then it failed."></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/cold-read-dark.svg"><img src="charts/cold-read-light.svg" alt="Minutes to read the context from zero. At 480K: glimmer-turbo-win 7.8, Sneo 13.4, FITQ on AmpereXceed 7.9."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/cold-read-420w-dark.svg"><img src="charts/cold-read-420w-light.svg" alt="Minutes to read the context from zero. At 480K: glimmer-turbo-win 7.8, Sneo 13.4, FITQ on AmpereXceed 7.9."></picture>
 
 | At 480K tokens | glimmer-turbo-win | Sneo | FITQ on AmpereXceed |
 |---|---:|---:|---:|
@@ -73,7 +139,7 @@ Only one engine was loaded at a time.
 - **A cold read is the expensive part.** At 480K it takes between 8 and 13 minutes. In a normal conversation the engine keeps what it read, and the next turn starts in about a second or less.
 - **Sneo has to read part of the context again when the last message changes**, for example after a retry. The other two don't.
 
-### Why one tokens-per-second number says little
+#### Why one tokens-per-second number says little
 
 These engines guess several tokens ahead with a small draft model. Text that is easy to guess goes much faster. This is the same engine, with the same 240K context, writing different things:
 
@@ -87,17 +153,17 @@ These engines guess several tokens ahead with a small draft model. Text that is 
 
 A post can show the first row or the last one, and both are true. Each row is the average of two requests.
 
-## Finding things in the context
+### Finding things in the context
 
 All three engines found **20 of 20 (100%) distinct facts** at 100K, 240K and 480K. A distinct fact is something like the door code of the storage room in one city.
 
 The lookalike facts are harder. The whole text repeats one sentence with other numbers, and the question asks for one of them.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/lookalike-facts-dark.svg"><img src="charts/lookalike-facts-light.svg" alt="Lookalike facts found, of 20, at 100K, 240K and 480K: glimmer-turbo-win 20, 15 and 8; Sneo 20, 15 and 8; FITQ on AmpereXceed 17, 12 and 0."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/lookalike-facts-420w-dark.svg"><img src="charts/lookalike-facts-420w-light.svg" alt="Lookalike facts found, of 20, at 100K, 240K and 480K: glimmer-turbo-win 20, 15 and 8; Sneo 20, 15 and 8; FITQ on AmpereXceed 17, 12 and 0."></picture>
 
 glimmer-turbo-win and Sneo lose the same number, so this points to the model or to the test, not to one of the engines. It is why the gate uses distinct facts since version 0.2.
 
-## Video memory
+### Video memory
 
 | Least free, MiB | glimmer-turbo-win | Sneo | FITQ on AmpereXceed |
 |---|---:|---:|---:|
@@ -109,13 +175,13 @@ The limit is 700 MiB. **glimmer-turbo-win and FITQ both went under it in runs th
 
 Sneo needs its 8-bit setting for this. With its default 16 bits it kept 503,808 tokens and left 599 MiB free.
 
-## Why FITQ is out
+### Why FITQ is out
 
 In the 480K conversation, all 16 writing requests got the same line: "The model doesn't seem to be able to complete the task." At 100K and 240K it answered them all.
 
 A later check used one new 480K conversation per request. It answered the 7 requests that fit in the time limit, out of 23 planned. Four answers were complete and right. Three were cut by the length limit, and two of those first drifted from the request. **We don't know the cause**, and it could be the engine, the weights or the draft.
 
-## Why agent tasks failed
+### Why agent tasks failed
 
 glimmer-turbo-win and Sneo failed 7 runs between them, all in `b_feature` and `f_hard`. In all 7 the agent finished normally, had no tool errors, and reported that its own tests passed. The hidden tests then found a bug.
 
@@ -127,7 +193,7 @@ glimmer-turbo-win and Sneo failed 7 runs between them, all in `b_feature` and `f
 
 FITQ's only failure was different: in one `c_tests` run it reached the output limit without writing the file.
 
-## Is it the harness?
+### Is it the harness?
 
 [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent) 1.5.2 ran the same tasks on glimmer-turbo-win, without extensions, skills or MCP servers. Then `b_feature` and `f_hard` got 5 more runs with each harness.
 
@@ -138,7 +204,7 @@ FITQ's only failure was different: in one `c_tests` run it reached the output li
 - **`b_feature` leaves a doubt about omp.** Its bug never appeared with Pi. A gap this large would still appear by chance about 9% of the time (Fisher's exact test, two-sided).
 - **One Pi run timed out at 21 minutes.** The model wrote a test that never ends, and Pi kept waiting for it.
 
-## What we got wrong on the way
+### What we got wrong on the way
 
 - **The first plan compared different windows**, 512K for glimmer-turbo-win and 32K for Sneo. That isn't the same test, so everything was redone at 512K.
 - **The first full-context test changed one huge message each time.** That made Sneo read far more again than it does in a real conversation. The test is now a conversation that grows.
@@ -152,6 +218,9 @@ FITQ's only failure was different: in one `c_tests` run it reached the output li
 - Why FITQ stops answering in the long conversation.
 - How an agent does beyond about 130K tokens. That is the longest prompt any agent run reached, so past that point there is only the full-context test.
 - Whether omp really is worse in `b_feature`.
-- How the newer engine versions do.
+- How the newer versions of glimmer-turbo-win and the others do.
+- Whether the lead of glimmer-turbo-win in `f_hard` holds with more runs.
+- Why Forge with the INT4 file lost every lookalike fact at 480K.
+- How FITQ does at 300 W.
 
 If you can answer one of these, [CONTRIBUTING.md](CONTRIBUTING.md) says how to send it.

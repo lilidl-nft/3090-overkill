@@ -1,38 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" role="img" aria-label="Reading the whole context from zero" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<rect width="760" height="384" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" role="img" aria-label="Reading the whole context from zero" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="450" fill="#ffffff"/>
 <text x="24.0" y="32.0" fill="#191919" font-size="17" text-anchor="start" font-weight="600">Reading the whole context from zero</text>
-<text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Minutes until the first token, nothing cached</text>
+<text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Minutes until the first token, nothing cached, at 300 W</text>
 <text x="24.0" y="82.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">100K tokens</text>
 <text x="180.0" y="107.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
-<path d="M190 94h19.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-19.1z" fill="#257de0"/>
-<text x="221.1" y="107.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">0.8 min</text>
+<path d="M190 94h18.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-18.3z" fill="#257de0"/>
+<text x="220.3" y="107.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">0.9 min</text>
 <text x="180.0" y="129.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
-<path d="M190 116h31.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-31.7z" fill="#f47230"/>
-<text x="233.7" y="129.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">1.2 min</text>
-<text x="180.0" y="151.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<path d="M190 138h16.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-16.3z" fill="#00b894"/>
-<text x="218.3" y="151.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">0.7 min</text>
-<path d="M190 91V160" stroke="#666666"/>
-<text x="24.0" y="188.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">240K tokens</text>
-<text x="180.0" y="213.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
-<path d="M190 200h71.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-71.8z" fill="#257de0"/>
-<text x="273.8" y="213.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">2.7 min</text>
-<text x="180.0" y="235.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
-<path d="M190 222h119.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-119.0z" fill="#f47230"/>
-<text x="321.0" y="235.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">4.3 min</text>
-<text x="180.0" y="257.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<path d="M190 244h68.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-68.5z" fill="#00b894"/>
-<text x="270.5" y="257.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">2.5 min</text>
-<path d="M190 197V266" stroke="#666666"/>
-<text x="24.0" y="294.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">480K tokens</text>
-<text x="180.0" y="319.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
-<path d="M190 306h218.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-218.8z" fill="#257de0"/>
-<text x="420.8" y="319.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">7.8 min</text>
-<text x="180.0" y="341.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
-<path d="M190 328h377.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-377.6z" fill="#f47230"/>
-<text x="579.6" y="341.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">13.4 min</text>
-<text x="180.0" y="363.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
-<path d="M190 350h220.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-220.8z" fill="#00b894"/>
-<text x="422.8" y="363.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">7.9 min</text>
-<path d="M190 303V372" stroke="#666666"/>
+<path d="M190 116h30.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-30.2z" fill="#f47230"/>
+<text x="232.2" y="129.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">1.4 min</text>
+<text x="180.0" y="151.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<path d="M190 138h11.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-11.6z" fill="#6a4ce2"/>
+<text x="213.6" y="151.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">0.6 min</text>
+<text x="180.0" y="173.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 160h11.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-11.6z" fill="#ee7fac"/>
+<text x="213.6" y="173.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">0.6 min</text>
+<path d="M190 91V182" stroke="#666666"/>
+<text x="24.0" y="210.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">240K tokens</text>
+<text x="180.0" y="235.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 222h68.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-68.7z" fill="#257de0"/>
+<text x="270.7" y="235.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">2.9 min</text>
+<text x="180.0" y="257.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 244h113.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-113.3z" fill="#f47230"/>
+<text x="315.3" y="257.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">4.7 min</text>
+<text x="180.0" y="279.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<path d="M190 266h43.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-43.9z" fill="#6a4ce2"/>
+<text x="245.9" y="279.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">1.9 min</text>
+<text x="180.0" y="301.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 288h43.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-43.9z" fill="#ee7fac"/>
+<text x="245.9" y="301.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">1.9 min</text>
+<path d="M190 219V310" stroke="#666666"/>
+<text x="24.0" y="338.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">480K tokens</text>
+<text x="180.0" y="363.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 350h204.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-204.6z" fill="#257de0"/>
+<text x="406.6" y="363.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">8.3 min</text>
+<text x="180.0" y="385.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 372h350.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-350.9z" fill="#f47230"/>
+<text x="552.9" y="385.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">14.2 min</text>
+<text x="180.0" y="407.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge</text>
+<path d="M190 394h127.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-127.1z" fill="#6a4ce2"/>
+<text x="329.1" y="407.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">5.2 min</text>
+<text x="180.0" y="429.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Forge, UD-Q4_K_XL</text>
+<path d="M190 416h127.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-127.1z" fill="#ee7fac"/>
+<text x="329.1" y="429.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">5.2 min</text>
+<path d="M190 347V438" stroke="#666666"/>
 </svg>

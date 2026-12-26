@@ -34,7 +34,7 @@ A setup has to pass all of these before it is ranked.
 1. Agent runs passed, always shown with the percentage. The standard set is 22 runs: 5 each of `b_feature` and `f_hard`, and 3 of each other task. Extra repetitions go in `extra/`.
 2. **Up to 3 runs of 22 apart is a tie**, and the faster setup goes first. Time is the time to do each task once, on average.
 
-To order the list, take the setup with the most runs passed and every setup within 3 of 22 of it, and sort them by time. Then do the same with the rest. The margin is 3 because the same engine passed 18 and 21 of 22 in two runs with different omp settings.
+To order the list, take the setup with the most runs passed and every setup within 3 of 22 of it, and sort them by time. Then do the same with the rest. The margin is 3 because the same engine passed 18 and 21 of 22 in two runs with different omp settings. It passed 21 again at 300 W, with the same settings as the 18.
 
 `context.py` also asks for 20 lookalike facts (the same sentence with other numbers). They are reported, and they don't decide anything.
 
@@ -52,7 +52,7 @@ Version 0.2 was written on December 25, 2026, **after seeing the results of the 
 
 With the 0.1 rules, none of the three setups qualified, because all of them found fewer than 16 of 20 lookalike facts at 240K and 480K. Without that gate, 0.1 would have ordered them by runs passed: FITQ on AmpereXceed-Dense (21 of 22), Sneo (19) and glimmer-turbo-win (18). With 0.2, Sneo and glimmer-turbo-win qualify, glimmer-turbo-win goes first on time, and AmpereXceed-Dense is out because it didn't write at 480K. The raw data is the same.
 
-The 300 W cap was added on December 26, 2026. It isn't about the ranking: the author wants the card to run cooler. The three setups above were measured at 420 W.
+The 300 W cap was added on December 26, 2026. It isn't about the ranking: the author wants the card to run cooler. The three setups above were measured at 420 W. Two of them were measured again at 300 W, and the results table keeps the two limits apart.
 
 ## Why hidden repo tests + KV precision instead of prose PPL
 

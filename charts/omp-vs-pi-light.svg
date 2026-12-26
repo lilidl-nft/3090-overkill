@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" role="img" aria-label="Same engine and model, two harnesses" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <rect width="760" height="318" fill="#ffffff"/>
 <text x="24.0" y="32.0" fill="#191919" font-size="17" text-anchor="start" font-weight="600">Same engine and model, two harnesses</text>
-<text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Runs passed with glimmer-turbo-win</text>
+<text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Runs passed with glimmer-turbo-win, at 420 W</text>
 <text x="24.0" y="82.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">The usual 22 runs</text>
 <text x="180.0" y="107.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">omp</text>
 <path d="M190 94h323.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-323.3z" fill="#6a4ce2"/>

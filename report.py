@@ -4,6 +4,7 @@ from privacy import scan_paths, tracked_files
 
 ROOT = pathlib.Path(__file__).parent; TASKS = ["a_bugfix", "b_feature", "c_tests", "d_refactor", "e_longctx", "f_hard"]
 WINDOW, MIN_FREE, TARGET_SIZES, MIN_FULL_PROMPT = 524288, 700, (100000, 240000, 480000), 460000
+POWER = 300    # watts; see "Why 300 W" in METHOD.md
 TIE = 3 / 22   # setups this close in runs passed are tied, and time decides
 CASES = ("simple", "nested", "exact", "none", "chain")
 KEYS = set(json.loads((ROOT / "results/_template/setup.json").read_text(encoding="utf-8")))
@@ -77,10 +78,19 @@ def ranked(all_):
 
 
 def table(all_):
+    """Times only compare at the same power limit, so setups measured at another one get their own table."""
+    same = [r for r in all_ if r["s"].get("power_limit_w") == POWER]; other = [r for r in all_ if r not in same]
+    parts = [f"**At {POWER} W, the limit in the method:**\n\n" + one_table(same)] if same else []
+    if other: parts.append("**At another power limit.** Don't compare these times with the table above:\n\n" + one_table(other, True))
+    return "\n\n".join(parts)
+
+
+def one_table(all_, power=False):
     out = ["| Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
+    if power: out[0] = out[0].replace("| OS |", "| OS, power limit |")
     for r in ranked(all_):
         s = r["s"]; at = f" at {r['full'] // 1000}K"
-        out.append(f"| [{s['engine']}](results/{r['name']})<br>{s['model']} | {s['os']} | {s['window'] // 1024}K | "
+        out.append(f"| [{s['engine']}](results/{r['name']})<br>{s['model']} | {s['os']}{", " + str(s["power_limit_w"]) + " W" if power else ""} | {s['window'] // 1024}K | "
                    + (f"{r['free']:.0f} MiB" if r["free"] is not None else "pending") + " | "
                    + (f"{sum(x['passed'] for x in r['agent'])} of {len(r['agent'])} ({sum(x['passed'] for x in r['agent']) / len(r['agent']):.0%}) | {r['minutes']:.1f} min" if r["done"] else "pending | pending") + " | "
                    + (f"{r['cold'][0]:,.0f} tok/s{at}" if r["cold"] else "pending") + " | "

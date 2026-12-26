@@ -6,9 +6,9 @@ An opinionated way to choose the best **engine + model** for real agent work on 
 
 Most speed posts use a small window, an empty context, prose perplexity (`PPL`), and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools, and keeps going for an hour. This repo measures that instead.
 
-**First result:** with Muse Glimmer 1.5 30B, [glimmer-turbo-win](https://github.com/ApatheticMioz/glimmer-turbo-win) is the pick. It solves about as many agent tasks as [Sneo](https://github.com/oscarsantanaarias/Sneo), in 25% less time. [FINDINGS.md](FINDINGS.md) has the whole story, with its doubts.
+**The pick so far:** with Muse Glimmer 1.5 30B, it is [glimmer-turbo-win](https://github.com/ApatheticMioz/glimmer-turbo-win). At 300 W it passed 21 of 22 agent tasks (95%), and it took 28% less time than [Sneo](https://github.com/oscarsantanaarias/Sneo) and 41% less than [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge). [FINDINGS.md](FINDINGS.md) has the whole story, with its doubts.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="glimmer-turbo-win passed 18 of 22 runs (82%) in 7.3 minutes per task set, Sneo 19 of 22 (86%) in 9.8, and FITQ on AmpereXceed 21 of 22 (95%) in 12.1."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="At 300 W, glimmer-turbo-win passed 21 of 22 runs (95%) in 7.5 minutes per task set, Sneo 17 of 22 (77%) in 10.4, Forge 18 of 22 (82%) in 12.7, and Forge with UD-Q4_K_XL 17 of 22 (77%) in 11.0."></picture>
 
 ## The opinions
 
@@ -27,18 +27,29 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 ## Results
 
 <!-- results -->
+**At 300 W, the limit in the method:**
+
 | Setup | OS | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 898 MiB | 18 of 22 (82%) | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | qualifies |
-| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1689 MiB | 19 of 22 (86%) | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | qualifies |
-| [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2) | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: writing at 480K |
+| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11-300w)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1653 MiB | 21 of 22 (95%) | 7.5 min | 957 tok/s at 480K | 164 tok/s at 480K | qualifies |
+| [Glimmer Forge v0.2.3](results/glimmer-forge-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1498 MiB | 18 of 22 (82%) | 12.7 min | 1,523 tok/s at 480K | 100 tok/s at 480K | qualifies |
+| [Sneo (commit 56e399c)](results/sneo-512k-win11-300w)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 2941 MiB | 17 of 22 (77%) | 10.4 min | 563 tok/s at 480K | 92 tok/s at 480K | qualifies |
+| [Glimmer Forge v0.2.3, Unsloth weights](results/glimmer-forge-ud-q4kxl-512k-win11)<br>Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf | Windows 11 (harness in WSL2) | 512K | 1813 MiB | 17 of 22 (77%) | 11.0 min | 1,523 tok/s at 480K | 106 tok/s at 480K | qualifies |
+
+**At another power limit.** Don't compare these times with the table above:
+
+| Setup | OS, power limit | Window | Least free VRAM | Agent tasks passed | Time per task set | Reading, context full | Writing, context full | Status |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| [glimmer-turbo-win v0.6.0](results/glimmer-turbo-win-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2), 420 W | 512K | 898 MiB | 18 of 22 (82%) | 7.3 min | 1,025 tok/s at 480K | 173 tok/s at 480K | qualifies |
+| [Sneo (commit 56e399c)](results/sneo-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2), 420 W | 512K | 1689 MiB | 19 of 22 (86%) | 9.8 min | 598 tok/s at 480K | 92 tok/s at 480K | qualifies |
+| [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2), 420 W | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: writing at 480K |
 <!-- /results -->
 
-FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded. The first two are a tie in tasks passed, so time decides.
+At 300 W, glimmer-turbo-win and Forge are 3 tasks apart. That is a tie in this method, so time decides. The other three are within one task of each other, so read their order as a tie too. In the first round, FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens: glimmer-turbo-win 250, 242 and 173 tokens per second; Sneo 198, 148 and 92; FITQ on AmpereXceed 123 and 87, then it failed."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens, at 300 W: glimmer-turbo-win 232, 217 and 164 tokens per second; Sneo 186, 138 and 92; Forge 203, 156 and 100."></picture>
 
-**These first results were measured at 420 W**, before the 300 W cap became a rule. The setups are being measured again at 300 W, so don't compare these times with a run at 300 W.
+The first round was measured at 420 W, before the 300 W cap became a rule. glimmer-turbo-win and Sneo were then measured again at 300 W. FITQ wasn't.
 
 "Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
 
