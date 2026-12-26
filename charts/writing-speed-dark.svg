@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" role="img" aria-label="Writing slows down as the context fills" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="346" fill="#0d1117"/>
+<text x="24.0" y="32.0" fill="#efefef" font-size="17" text-anchor="start" font-weight="600">Writing slows down as the context fills</text>
+<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Mean tokens per second over 16 requests, by how full the context is</text>
+<path d="M64 290.0H560" stroke="#2b3138"/>
+<text x="56.0" y="294.0" fill="#9c9c9c" font-size="12" text-anchor="end" font-weight="400">0</text>
+<path d="M64 221.3H560" stroke="#2b3138"/>
+<text x="56.0" y="225.3" fill="#9c9c9c" font-size="12" text-anchor="end" font-weight="400">100</text>
+<path d="M64 152.7H560" stroke="#2b3138"/>
+<text x="56.0" y="156.7" fill="#9c9c9c" font-size="12" text-anchor="end" font-weight="400">200</text>
+<path d="M64 84.0H560" stroke="#2b3138"/>
+<text x="56.0" y="88.0" fill="#9c9c9c" font-size="12" text-anchor="end" font-weight="400">300</text>
+<text x="88.0" y="310.0" fill="#9c9c9c" font-size="12" text-anchor="middle" font-weight="400">100K</text>
+<text x="253.1" y="310.0" fill="#9c9c9c" font-size="12" text-anchor="middle" font-weight="400">240K</text>
+<text x="536.0" y="310.0" fill="#9c9c9c" font-size="12" text-anchor="middle" font-weight="400">480K</text>
+<text x="312.0" y="330.0" fill="#9c9c9c" font-size="12" text-anchor="middle" font-weight="400">tokens already in the context</text>
+<path d="M88.0 118.0 L253.1 123.8 L536.0 171.0" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="88.0" cy="118.0" r="5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<circle cx="253.1" cy="123.8" r="5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<circle cx="536.0" cy="171.0" r="5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="548.0" y="175.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">glimmer-turbo-win</text>
+<text x="548.0" y="191.0" fill="#9c9c9c" font-size="12" text-anchor="start" font-weight="400">173 tok/s</text>
+<path d="M88.0 154.1 L253.1 188.3 L536.0 226.9" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="88.0" cy="154.1" r="5" fill="#e76624" stroke="#0d1117" stroke-width="2"/>
+<circle cx="253.1" cy="188.3" r="5" fill="#e76624" stroke="#0d1117" stroke-width="2"/>
+<circle cx="536.0" cy="226.9" r="5" fill="#e76624" stroke="#0d1117" stroke-width="2"/>
+<text x="548.0" y="230.9" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">Sneo</text>
+<text x="548.0" y="246.9" fill="#9c9c9c" font-size="12" text-anchor="start" font-weight="400">92 tok/s</text>
+<path d="M88.0 205.6 L253.1 230.5" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="88.0" cy="205.6" r="5" fill="#00a888" stroke="#0d1117" stroke-width="2"/>
+<circle cx="253.1" cy="230.5" r="5" fill="#00a888" stroke="#0d1117" stroke-width="2"/>
+<text x="265.1" y="252.5" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">FITQ on AmpereXceed</text>
+<text x="265.1" y="268.5" fill="#9c9c9c" font-size="12" text-anchor="start" font-weight="400">failed at 480K</text>
+</svg>

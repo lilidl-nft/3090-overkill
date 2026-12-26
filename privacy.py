@@ -115,8 +115,9 @@ def scan_text(text: str, rel_path: str) -> list[dict]:
 
 
 def tracked_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Files in git plus new ones not added yet, so a new result is checked before it is committed. Ignored files are left out."""
     try:
-        out = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"], stderr=subprocess.DEVNULL)
+        out = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"], stderr=subprocess.DEVNULL)
         return [root / p for p in out.decode("utf-8", "replace").split("\0") if p]
     except Exception:
         return [

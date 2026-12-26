@@ -6,6 +6,10 @@ An opinionated way to choose the best **engine + model** for real agent work on 
 
 Most speed posts use a small window, an empty context, prose perplexity (`PPL`), and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools, and keeps going for an hour. This repo measures that instead.
 
+**First result:** with Muse Glimmer 1.5 30B, [glimmer-turbo-win](https://github.com/ApatheticMioz/glimmer-turbo-win) is the pick. It solves about as many agent tasks as [Sneo](https://github.com/oscarsantanaarias/Sneo), in 25% less time. [FINDINGS.md](FINDINGS.md) has the whole story, with its doubts.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="glimmer-turbo-win passed 18 of 22 runs (82%) in 7.3 minutes per task set, Sneo 19 of 22 (86%) in 9.8, and FITQ on AmpereXceed 21 of 22 (95%) in 12.1."></picture>
+
 ## The opinions
 
 1. **The PC is for gaming and AI, so the baseline is Windows.** The card also draws the desktop. Linux should do better, and results from Linux are very welcome.
@@ -29,7 +33,11 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 | [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2) | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: writing at 480K |
 <!-- /results -->
 
-[Notes on these results](results/README.md) say what the numbers do and don't support. "Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
+FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded. The first two are a tie in tasks passed, so time decides.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens: glimmer-turbo-win 250, 242 and 173 tokens per second; Sneo 198, 148 and 92; FITQ on AmpereXceed 123 and 87, then it failed."></picture>
+
+"Time per task set" is the average time to do each of the six tasks once. "Pending" means that part has not been run yet.
 
 ## Run it on your setup
 
@@ -58,6 +66,7 @@ Then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the short check
 
 | Path | What it is |
 |---|---|
+| `FINDINGS.md` | What was tested, how, and what came out |
 | `METHOD.md` | The rules, and what is still open |
 | `SECURITY.md`, `privacy.py` | Data-safety policy and automated PII / path / IP / secret scanner |
 | `tools.py` | Tool-calling test |
@@ -67,4 +76,9 @@ Then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the short check
 | `engines/` | How each engine was started, one folder each |
 | `results/` | One folder per setup, with raw data |
 | `report.py` | Applies the rules, runs `privacy.py`, and writes the table above |
+| `charts.py`, `charts/` | Draws the charts from the raw data |
 | `tests/` | Offline integrity tests for privacy checks, grading rules, and audit parser |
+
+## License
+
+MIT, see [LICENSE](LICENSE). The engines and models have their own licenses. `e_longctx` is built on your PC from the asyncio source of your Python 3.14, which is under the Python license and isn't stored here.

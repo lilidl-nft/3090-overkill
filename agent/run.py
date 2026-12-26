@@ -1,4 +1,4 @@
-"""run.py --label L --model provider/id --out results.jsonl [--tasks a,b] [--reps 3] [--thinking high]
+"""run.py --label L --model provider/id --out results.jsonl [--tasks a,b] [--reps N] [--thinking high]
 Runs omp (or pi, with --harness pi) headless on a fresh git checkout per run, then grades it with hidden tests."""
 import argparse, glob, json, os, pathlib, re, shutil, statistics as st, subprocess, sys, threading, time
 from grade import grade
@@ -8,7 +8,7 @@ from privacy import sanitize_text
 TASKS = ["a_bugfix", "b_feature", "c_tests", "d_refactor", "e_longctx", "f_hard"]
 ap = argparse.ArgumentParser()
 for a in ("label", "model", "out"): ap.add_argument("--" + a, required=True)
-ap.add_argument("--tasks", default=",".join(TASKS)); ap.add_argument("--reps", type=int, default=3); ap.add_argument("--first", type=int, default=1)
+ap.add_argument("--tasks", default=",".join(TASKS)); ap.add_argument("--reps", type=int, help="default: the standard 22 runs, 5 of b_feature and f_hard and 3 of the rest"); ap.add_argument("--first", type=int, default=1)
 ap.add_argument("--thinking", default="high"); ap.add_argument("--max-time", type=int, default=1200)
 ap.add_argument("--config", default=str(HERE / "overlay.yml"))
 ap.add_argument("--harness", choices=("omp", "pi"), default="omp", help="pi has no --config or --max-time: set the temperature on the server")
@@ -46,8 +46,9 @@ def session(d):
     return r
 
 
-for rep in range(A.first, A.first + A.reps):
-    for task in A.tasks.split(","):
+REPS = {t: A.reps or (5 if t in ("b_feature", "f_hard") else 3) for t in A.tasks.split(",")}
+for rep in range(A.first, A.first + max(REPS.values())):
+    for task in [t for t in REPS if rep < A.first + REPS[t]]:
         base = HOME / "devbench-runs" / A.label / f"{task}-{rep}"; shutil.rmtree(base, ignore_errors=True); work = base / "repo"
         shutil.copytree(HERE / "tasks" / task / "repo", work, ignore=shutil.ignore_patterns("__pycache__")); (work / ".gitignore").write_text("__pycache__/\n")
         for c in (["init", "-q", "-b", "main"], ["add", "-A"], ["-c", "user.name=bench", "-c", "user.email=bench@localhost", "commit", "-qm", "base"]): subprocess.run(["git", *c], cwd=work, check=True)

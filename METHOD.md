@@ -2,6 +2,20 @@
 
 Every result says which version it used. A change that makes old and new results not comparable raises the version.
 
+## At a glance
+
+```mermaid
+flowchart LR
+  A[Start the engine<br>with a 512K window] --> B[tools.py<br>5 cases, 50 calls]
+  A --> C[context.py<br>100K, 240K, 480K]
+  A --> D[agent/run.py<br>6 tasks, 22 runs]
+  B --> E{All gates<br>passed?}
+  C --> E
+  D --> E
+  E -- no --> F[Listed as out,<br>with the reason]
+  E -- yes --> G[Ranked by runs passed.<br>Up to 3 apart is a tie:<br>the faster one wins]
+```
+
 ## Gates
 
 A setup has to pass all of these before it is ranked.
@@ -79,6 +93,8 @@ When evaluating a local model as a single-shot stateless code auditor (for examp
 
 - The longest agent task uses about 115K tokens. No task yet makes the agent work beyond 400K.
 - Three repetitions show large differences, not small ones, and `T=0` runs can repeat identically.
+- All results so far come from one PC and one model, tested by one person who uses one of the engines.
+- Free video memory moves with what the desktop has open, and the gate looks only at the counted runs. glimmer-turbo-win once went down to 619 MiB in an earlier run ([details](FINDINGS.md#video-memory)).
 - The filler text in `context.py` is regular, so the recall test is easier than a real project.
 - The tasks are public, so future models may have seen them.
 - The thresholds (700 MiB, 4 of 5 tool calls, 16 of 20 facts, 13 of 16 writing requests, 3 of 22 for a tie) are judgement calls.

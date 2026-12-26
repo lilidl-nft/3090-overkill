@@ -1,6 +1,7 @@
 """Offline integrity tests for privacy scanning, report gates, and synthetic audit A/B parser."""
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import charts
 import privacy
 import report
 from audit import run_ab
@@ -108,6 +110,19 @@ class TestReportGates(unittest.TestCase):
         self.assertEqual(order(setup("best", 22, 12), setup("fast", 18, 7)), ["best", "fast"])
         self.assertEqual(order(setup("a", 22, 9), setup("b", 19, 8), setup("c", 16, 1)), ["b", "a", "c"])
         self.assertEqual(order(setup("out", 22, 1, False), setup("in", 10, 20)), ["in", "out"])
+
+
+class TestPublishedFiles(unittest.TestCase):
+    def test_table_and_charts_match_the_raw_data(self):
+        setups = [report.read(d) for d in sorted((ROOT / "results").iterdir()) if (d / "setup.json").exists() and not d.name.startswith("_")]
+        self.assertIn(report.table(setups), (ROOT / "README.md").read_text(encoding="utf-8"), "run python report.py")
+        for name, svg in charts.draw().items():
+            self.assertEqual((ROOT / "charts" / name).read_text(encoding="utf-8"), svg, "run python charts.py")
+
+    def test_links_between_documents_exist(self):
+        for doc in [*ROOT.glob("*.md"), *(ROOT / "results").glob("*.md"), *(ROOT / "engines").glob("*/*.md"), *(ROOT / "agent").glob("*.md"), *(ROOT / "audit").glob("*.md")]:
+            for link in re.findall(r"""(?:\]\(|src(?:set)?=")(?!https?:|#)([^)#"]+)""", doc.read_text(encoding="utf-8")):
+                self.assertTrue((doc.parent / link).exists(), f"{doc.name}: {link}")
 
 
 class TestAuditAB(unittest.TestCase):

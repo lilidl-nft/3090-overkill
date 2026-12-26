@@ -16,7 +16,7 @@ python privacy.py
 python report.py --check
 ```
 
-`privacy.py` scans tracked files (and any paths you pass) for:
+`privacy.py` scans every file that git tracks or would add, and any paths you pass, except itself and `tests/`, for:
 - Local user home paths (`C:\Users\<name>`, `/home/<name>`, `/Users/<name>`)
 - Private LAN / WSL / Tailscale IPv4 addresses (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, `100.64–127.x.x`)
 - Non-noreply / non-example email addresses

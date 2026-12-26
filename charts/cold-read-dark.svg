@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" role="img" aria-label="Reading the whole context from zero" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="384" fill="#0d1117"/>
+<text x="24.0" y="32.0" fill="#efefef" font-size="17" text-anchor="start" font-weight="600">Reading the whole context from zero</text>
+<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Minutes until the first token, nothing cached</text>
+<text x="24.0" y="82.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">100K tokens</text>
+<text x="180.0" y="107.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 94h19.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-19.1z" fill="#338ced"/>
+<text x="221.1" y="107.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">0.8 min</text>
+<text x="180.0" y="129.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 116h31.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-31.7z" fill="#e76624"/>
+<text x="233.7" y="129.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">1.2 min</text>
+<text x="180.0" y="151.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
+<path d="M190 138h16.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-16.3z" fill="#00a888"/>
+<text x="218.3" y="151.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">0.7 min</text>
+<path d="M190 91V160" stroke="#9c9c9c"/>
+<text x="24.0" y="188.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">240K tokens</text>
+<text x="180.0" y="213.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 200h71.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-71.8z" fill="#338ced"/>
+<text x="273.8" y="213.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">2.7 min</text>
+<text x="180.0" y="235.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 222h119.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-119.0z" fill="#e76624"/>
+<text x="321.0" y="235.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">4.3 min</text>
+<text x="180.0" y="257.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
+<path d="M190 244h68.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-68.5z" fill="#00a888"/>
+<text x="270.5" y="257.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">2.5 min</text>
+<path d="M190 197V266" stroke="#9c9c9c"/>
+<text x="24.0" y="294.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">480K tokens</text>
+<text x="180.0" y="319.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<path d="M190 306h218.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-218.8z" fill="#338ced"/>
+<text x="420.8" y="319.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">7.8 min</text>
+<text x="180.0" y="341.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<path d="M190 328h377.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-377.6z" fill="#e76624"/>
+<text x="579.6" y="341.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">13.4 min</text>
+<text x="180.0" y="363.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
+<path d="M190 350h220.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-220.8z" fill="#00a888"/>
+<text x="422.8" y="363.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">7.9 min</text>
+<path d="M190 303V372" stroke="#9c9c9c"/>
+</svg>
