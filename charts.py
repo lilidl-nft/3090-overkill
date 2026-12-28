@@ -5,10 +5,11 @@ from report import ROOT, TARGET_SIZES, TASKS, read, rows
 OUT = ROOT / "charts"
 TURBO, SNEO, FITQ = "glimmer-turbo-win-512k-win11", "sneo-512k-win11", "ampere-xceed-dense-fitq-512k-win11"   # measured at 420 W
 TURBO3, SNEO3, FORGE, FORGE_UD = "glimmer-turbo-win-512k-win11-300w", "sneo-512k-win11-300w", "glimmer-forge-512k-win11", "glimmer-forge-ud-q4kxl-512k-win11"
-NAMES = {TURBO: "glimmer-turbo-win", SNEO: "Sneo", FITQ: "FITQ on AmpereXceed", TURBO3: "glimmer-turbo-win", SNEO3: "Sneo", FORGE: "Forge", FORGE_UD: "Forge, UD-Q4_K_XL", "omp": "omp", "pi": "Pi"}
+TUNDRA, MAGNITUDE = "tundra-512k-win11-300w", "magnitude-qwen38-flash-next-256k-win11-300w"   # measured at 300 W, each against TURBO3
+NAMES = {TURBO: "glimmer-turbo-win", SNEO: "Sneo", FITQ: "FITQ on AmpereXceed", TURBO3: "glimmer-turbo-win", SNEO3: "Sneo", FORGE: "Forge", FORGE_UD: "Forge, UD-Q4_K_XL", TUNDRA: "Tundra", MAGNITUDE: "Magnitude, Qwen 3.8", "omp": "omp", "pi": "Pi"}
 THEMES = {
-    "light": dict(bg="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", colors={TURBO: "#257de0", SNEO: "#f47230", FITQ: "#00b894", "omp": "#6a4ce2", "pi": "#ee7fac", TURBO3: "#257de0", SNEO3: "#f47230", FORGE: "#6a4ce2", FORGE_UD: "#ee7fac"}),
-    "dark": dict(bg="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", colors={TURBO: "#338ced", SNEO: "#e76624", FITQ: "#00a888", "omp": "#9887ef", "pi": "#e24d8b", TURBO3: "#338ced", SNEO3: "#e76624", FORGE: "#9887ef", FORGE_UD: "#e24d8b"}),
+    "light": dict(bg="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", colors={TURBO: "#257de0", SNEO: "#f47230", FITQ: "#00b894", "omp": "#6a4ce2", "pi": "#ee7fac", TURBO3: "#257de0", SNEO3: "#f47230", FORGE: "#6a4ce2", FORGE_UD: "#ee7fac", TUNDRA: "#f2a600", MAGNITUDE: "#ec4647"}),
+    "dark": dict(bg="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", colors={TURBO: "#338ced", SNEO: "#e76624", FITQ: "#00a888", "omp": "#9887ef", "pi": "#e24d8b", TURBO3: "#338ced", SNEO3: "#e76624", FORGE: "#9887ef", FORGE_UD: "#e24d8b", TUNDRA: "#d28e05", MAGNITUDE: "#eb6263"}),
 }
 W = 760
 
@@ -75,6 +76,23 @@ def round_(keys, watts, lined, note=""):
     }
 
 
+def later():
+    """Setups tested after the 300 W round, each against glimmer-turbo-win at the same limit."""
+    data = {k: read(ROOT / "results" / k) for k in (TURBO3, TUNDRA, MAGNITUDE)}; ctx = {k: rows(ROOT / "results" / k, "context.jsonl") for k in data}
+    speed = lambda k, z: st.mean(r["tps"] for r in ctx[k] if r["size"] == z and r["kind"] == "write" and r["tps"])
+    minutes = lambda k, z: next(r["ttft"] for r in ctx[k] if r["size"] == z and r.get("cold")) / 60
+    tundra = [(k, [speed(k, z) for z in TARGET_SIZES]) for k in (TURBO3, TUNDRA)]; pair = (TURBO3, MAGNITUDE)
+    other = [("Runs passed, of 22", 22, [(k, *(lambda p, n: (p, tested(p, n)))(*share(data[k]["agent"]))) for k in pair]),
+             ("Minutes to do each task once", 80, [(k, data[k]["minutes"], f"{data[k]['minutes']:.1f} min") for k in pair]),
+             ("Writing with 240K tokens in the context", 260, [(k, speed(k, 240000), f"{speed(k, 240000):.0f} tok/s") for k in pair])]
+    cold = [(f"{z // 1000}K tokens", 14, [(k, minutes(k, z), f"{minutes(k, z):.1f} min") for k in (TURBO3, TUNDRA)]) for z in TARGET_SIZES]
+    return {
+        "tundra-writing-speed": lambda t: lines(t, "Tundra writes more slowly at every size", "Mean tokens per second over 16 requests, same model file, at 300 W", 300, 100, tundra, ""),
+        "tundra-cold-read": lambda t: bars(t, "Tundra takes longer to read from zero", "Minutes until the first token, nothing cached, same model file, at 300 W", cold),
+        "magnitude-vs-turbo": lambda t: bars(t, "Another model: Qwen 3.8 Flash Next on Magnitude", "Against Muse Glimmer on glimmer-turbo-win, same tasks and harness, at 300 W", other),
+    }
+
+
 def tested(p, n=20): return f"{p} of {n} ({p / n:.0%})"
 
 
@@ -87,6 +105,7 @@ def draw():
     figures = {
         **round_((TURBO3, SNEO3, FORGE, FORGE_UD), 300, (TURBO3, SNEO3, FORGE)),
         **round_((TURBO, SNEO, FITQ), 420, (TURBO, SNEO, FITQ), "failed at 480K"),
+        **later(),
         "omp-vs-pi": lambda t: bars(t, "Same engine and model, two harnesses", "Runs passed with glimmer-turbo-win, at 420 W", harness),
     }
     return {f"{name}-{mode}.svg": f(t) for name, f in figures.items() for mode, t in THEMES.items()}

@@ -29,7 +29,7 @@ def read(d):
     ctx, tools, agent = rows(d, "context.jsonl"), rows(d, "tools.jsonl"), rows(d, "agent.jsonl")
     free = [r["free_min_mib"] for r in ctx if r.get("kind") == "gpu" and r.get("free_min_mib") is not None] + [
         r["vram_free_min_mib"] for r in agent if r.get("vram_free_min_mib") is not None
-    ]
+    ] + ([s["least_free_mib"]] if "least_free_mib" in s else [])   # optional: a lower value seen outside these two files
     gates = {"window": s["window"] >= WINDOW if "window" in s else None, "headroom": min(free) >= MIN_FREE if free else None}
     if tools:
         score = {(c, m): sum(bool(r.get("ok")) for r in tools if r.get("case") == c and r.get("stream") == m) for c in CASES for m in (False, True)}

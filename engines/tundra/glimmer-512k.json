@@ -1,0 +1,18 @@
+{
+  "exe": "C:/tundra/tundra-glimmer.exe",
+  "cwd": "C:/tundra",
+  "backend": "cuda",
+  "arch": "muse-glimmer",
+  "model_name": "muse-glimmer-1.5-30b",
+  "tokenizer": "C:/tundra/tokenizer",
+  "args": [
+    "--model", "C:/models/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "--draft", "C:/models/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "--ctx", "524288",
+    "--kv", "q8_0",
+    "--mmproj", "C:/models/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+    "--vision-mode", "cpu"
+  ],
+  "glimmer_mmproj": "C:/models/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+  "glimmer_vision_device": "cpu"
+}

@@ -1,0 +1,21 @@
+{
+  "method": "0.2",
+  "engine": "Magnitude 0.3.55, another model",
+  "engine_url": "https://github.com/magnitudedev/magnitude",
+  "model": "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0 (2 files)",
+  "draft": "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+  "window": 262144,
+  "kv": "the engine's default; its precision was not recorded",
+  "os": "Windows 11 (harness in WSL2)",
+  "gpu": "RTX 3090 24 GB",
+  "power_limit_w": 300,
+  "driver": "621.47",
+  "cpu_ram": "Ryzen 9 9950X, 128 GB",
+  "display_on_this_gpu": true,
+  "harness": "omp 19.8.11",
+  "start": "engines/magnitude/README.md",
+  "changed_from_default": "Window fixed at 262,144, the most this model supports; temperature 0 and compaction at 200,000 tokens for the agent tasks",
+  "date": "2026-12-28",
+  "notes": "b_feature and f_hard have 5 repetitions, the rest 3. Thinking high in omp becomes xhigh in this model. Seven runs hit the 20-minute limit. 480K was not tested because the model does not reach it. context.py ran without chat_template_kwargs, which this server refuses together with reasoning_effort, and with a longer timeout. The least free memory was 1,100 MiB, in the tools test (least_free_mib).",
+  "least_free_mib": 1100
+}

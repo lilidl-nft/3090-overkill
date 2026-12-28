@@ -1,0 +1,20 @@
+{
+  "method": "0.2",
+  "engine": "Tundra v0.1.0",
+  "engine_url": "https://github.com/alesha-pro/Tundra",
+  "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "window": 524288,
+  "kv": "q8_0",
+  "os": "Windows 11 (harness in WSL2)",
+  "gpu": "RTX 3090 24 GB",
+  "power_limit_w": 300,
+  "driver": "621.47",
+  "cpu_ram": "Ryzen 9 9950X, 128 GB",
+  "display_on_this_gpu": true,
+  "harness": "none: the agent tasks were not run",
+  "start": "engines/tundra/glimmer-512k.json",
+  "changed_from_default": "--ctx 524288, --kv q8_0, image encoder on the CPU",
+  "date": "2026-12-27",
+  "notes": "Tools and full context only. Tundra always thinks before it answers, so context.py ran with 1,024 more output tokens per answer. Writing speed includes the thinking tokens. The label inside tools.jsonl is the one used that day."
+}

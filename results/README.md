@@ -2,7 +2,7 @@
 
 [FINDINGS.md](../FINDINGS.md) explains what these files show. The table in the [main README](../README.md) and the charts are made from them, with `python report.py` and `python charts.py`.
 
-One folder per setup. The folders ending in `-300w` and the two of `glimmer-forge` were measured at 300 W, and the rest at 420 W.
+One folder per setup. The folders ending in `-300w` and the two of `glimmer-forge` were measured at 300 W, and the rest at 420 W. `tundra` has no `agent.jsonl` because its agent tasks were not run, and `magnitude` was tested up to 240K tokens, not 480K.
 
 | File | What it has |
 |---|---|

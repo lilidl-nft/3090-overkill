@@ -137,9 +137,9 @@ Set it from an administrator terminal, and again after a restart: `nvidia-smi -p
 
 ## Known limits, open to improvement
 
-- The longest agent task uses about 115K tokens. No task yet makes the agent work beyond 400K.
+- The longest agent task uses about 115K tokens with Muse Glimmer, and up to 158K with Qwen 3.8 Flash Next. No task yet makes the agent work beyond 400K.
 - Three repetitions show large differences, not small ones, and `T=0` runs can repeat identically.
-- All results so far come from one PC and one model, tested by one person who uses one of the engines.
+- All results so far come from one PC, and all but one from one model, tested by one person who uses one of the engines.
 - Free video memory moves with what the desktop has open, and the gate looks only at the counted runs. glimmer-turbo-win once went down to 619 MiB in an earlier run ([details](FINDINGS.md#video-memory)).
 - The filler text in `context.py` is regular, so the recall test is easier than a real project.
 - The tasks are public, so future models may have seen them.

@@ -1,8 +1,8 @@
 # What we tested and what we found
 
-December 24 to 26, 2026. One RTX 3090, one model, four engines, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
+December 24 to 28, 2026. One RTX 3090, six engines, two models, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
 
-There were two rounds. The first ran at 420 W. Then the method capped the card at [300 W](METHOD.md#why-300-w), and the second round ran at that limit. Compare times only inside a round.
+There were two rounds. The first ran at 420 W. Then the method capped the card at [300 W](METHOD.md#why-300-w), and the second round ran at that limit. [Two more tests](#two-more-tests-at-300-w), Tundra and Magnitude, came after it, also at 300 W. Compare times only between runs at the same limit.
 
 ## In short
 
@@ -11,7 +11,9 @@ There were two rounds. The first ran at 420 W. Then the method capped the card a
 - **The Unsloth UD-Q4_K_XL weights didn't help here.** On Forge they passed 17 of 22 (77%), against 18 of 22 (82%) with Meta's INT4 file. That is no real difference.
 - **Sneo leaves the most video memory free**, about 2.9 GB at the worst moment.
 - **FITQ on AmpereXceed-Dense passed 21 of 22 (95%) in the first round and still doesn't qualify.** It answered none of the 16 writing requests in the 480K conversation.
-- **Most failed tasks look like the model's mistakes, not the engine's.** The same bugs show up on different engines.
+- **Tundra runs the same model at 512K, but slower.** With 480K loaded it reads at 684 tok/s against 957, and writes at 82 against 164. We didn't run the agent tasks on it.
+- **Qwen 3.8 Flash Next on Magnitude is far behind.** It passed 13 of 22 tasks (59%) in 66.4 minutes per task set, and its window stops at 256K.
+- **Most failed tasks look like the model's mistakes, not the engine's.** With Muse Glimmer, the same bugs show up on different engines.
 
 **Read this with care.** The author uses glimmer-turbo-win, and two ranking rules were set after seeing the first results ([what changed](METHOD.md#what-changed-in-02-and-when)). Differences of one to three tasks are inside the noise.
 
@@ -71,6 +73,62 @@ All four found 20 of 20 (100%) distinct facts at the three sizes.
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/lookalike-facts-dark.svg"><img src="charts/lookalike-facts-light.svg" alt="Lookalike facts found, of 20, at 100K, 240K and 480K: glimmer-turbo-win 20, 15 and 7; Sneo 20, 12 and 8; Forge 19, 12 and 0; Forge with UD-Q4_K_XL 19, 10 and 7."></picture>
 
 Forge with the INT4 file found none of the lookalike facts at 480K. Its 4-bit context could be the reason, but Forge with UD-Q4_K_XL uses the same 4 bits and found 7, as many as glimmer-turbo-win. So we don't know why.
+
+## Two more tests at 300 W
+
+On December 27 and 28 we tried another engine with the same model, and then another model. Both ran at 300 W on the same PC, and each is compared with the glimmer-turbo-win run above.
+
+### Tundra: the same model on another engine
+
+[Tundra](https://github.com/alesha-pro/Tundra) v0.1.0 loaded the same weights and draft as glimmer-turbo-win, with the same 524,288-token window and the same 8-bit context. **It works, and it is slower at every size.** We stopped there and didn't run the 22 agent tasks, so it has no task score and isn't ranked.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/tundra-writing-speed-dark.svg"><img src="charts/tundra-writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens, at 300 W: glimmer-turbo-win 232, 217 and 164 tokens per second; Tundra 157, 111 and 82."></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/tundra-cold-read-dark.svg"><img src="charts/tundra-cold-read-light.svg" alt="Minutes to read the context from zero, at 300 W. At 100K: glimmer-turbo-win 0.9 and Tundra 1.4. At 240K: 2.9 and 4.5. At 480K: 8.3 and 11.7."></picture>
+
+| At 480K tokens | glimmer-turbo-win | Tundra |
+|---|---:|---:|
+| Reading from zero | 957 tok/s | 684 tok/s |
+| Writing | 164 tok/s | 82 tok/s |
+| Next turn starts in | 0.66 s | 1.69 s |
+| Distinct facts found | 20 of 20 (100%) | 20 of 20 (100%) |
+| Lookalike facts found | 7 of 20 (35%) | 19 of 20 (95%) |
+| Tool calls, any size of context | 50 of 50 (100%) | 50 of 50 (100%) |
+| Least free memory | 1,653 MiB | 1,872 MiB |
+
+- **Tundra found almost every lookalike fact.** It got 20, 20 and 19 of 20 at the three sizes, the best result so far. It also thinks before every answer, and the other engines answered without thinking. That could be the reason, and we didn't test it apart.
+- **The writing comparison isn't exact**, for the same reason. Thinking can't be turned off in Tundra, so each answer got 1,024 more tokens of room, and the speed includes the thinking.
+- **A cold read of 480K takes 11.7 minutes** with the card at full load. The desktop froze at times while it ran. The load is the likely cause, but we didn't isolate it.
+
+### Magnitude: another model
+
+[Magnitude](https://github.com/magnitudedev/magnitude) 0.3.55 ran Qwen 3.8 Flash Next, a much larger mixture-of-experts model, with 2-bit weights. It doesn't fit in the card, so part of it stays in system RAM. **This compares two complete setups, not two engines.** The model stops at 262,144 tokens, so it can't meet the 512K window of this method and is out before any score. We ran the tasks anyway, to see if it was worth having as a second model.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/magnitude-vs-turbo-dark.svg"><img src="charts/magnitude-vs-turbo-light.svg" alt="At 300 W, glimmer-turbo-win passed 21 of 22 runs (95%) in 7.5 minutes per task set and Magnitude 13 of 22 (59%) in 66.4. With 240K tokens in the context they wrote 217 and 49 tokens per second."></picture>
+
+| Task | glimmer-turbo-win, Muse Glimmer | Magnitude, Qwen 3.8 Flash Next |
+|---|---:|---:|
+| `a_bugfix` | 3 of 3 (100%), 23 s | 3 of 3 (100%), 115 s |
+| `b_feature` | 4 of 5 (80%), 51 s | 1 of 5 (20%), 498 s |
+| `c_tests` | 3 of 3 (100%), 81 s | 3 of 3 (100%), 711 s |
+| `d_refactor` | 3 of 3 (100%), 43 s | 3 of 3 (100%), 262 s |
+| `e_longctx` | 3 of 3 (100%), 116 s | 3 of 3 (100%), 1,201 s |
+| `f_hard` | 5 of 5 (100%), 137 s | 0 of 5 (0%), 1,198 s |
+| **All** | **21 of 22 (95%)** | **13 of 22 (59%)** |
+
+| With 240K tokens in the context | glimmer-turbo-win, Muse Glimmer | Magnitude, Qwen 3.8 Flash Next |
+|---|---:|---:|
+| Reading from zero | 1,372 tok/s | 781 tok/s |
+| Writing | 217 tok/s | 49 tok/s |
+| Distinct facts found | 20 of 20 (100%) | 20 of 20 (100%) |
+| Lookalike facts found | 15 of 20 (75%) | 12 of 20 (60%) |
+| Tool calls, any size of context | 50 of 50 (100%) | 50 of 50 (100%) |
+| Least free memory | 1,653 MiB | 1,100 MiB |
+
+- **The 20-minute limit matters.** Seven of the 22 runs hit it. Three were `e_longctx`, which passed anyway because the code was already right. The other four were `f_hard`, so more time might have saved some of them. It also means that 66.4 minutes is less than the full time.
+- **Two `f_hard` runs never wrote a solution.** Each one spent 32,000 tokens on a single answer that hit the length limit, and then the time ran out.
+- **Three of the four `b_feature` failures are one bug**: a call to an unknown function gives an error even in the branch of a conditional that never runs. It isn't the unknown-character bug that Muse Glimmer makes. The fourth fails on `max` with a single argument.
+- **It thought as hard as it can.** omp asked for `high`, and this model turns that into `xhigh`. Less thinking would be faster, and we didn't try it.
 
 ## The first round, at 420 W
 
@@ -214,13 +272,15 @@ FITQ's only failure was different: in one `c_tests` run it reached the output li
 
 ## What we still don't know
 
-- How any of this changes on Linux, on another 3090, or with another model.
+- How any of this changes on Linux, on another 3090, or with other models. We tried only one besides Muse Glimmer.
 - Why FITQ stops answering in the long conversation.
-- How an agent does beyond about 130K tokens. That is the longest prompt any agent run reached, so past that point there is only the full-context test.
+- How an agent does beyond about 160K tokens. That is the longest prompt any agent run reached, so past that point there is only the full-context test.
 - Whether omp really is worse in `b_feature`.
 - How the newer versions of glimmer-turbo-win and the others do.
 - Whether the lead of glimmer-turbo-win in `f_hard` holds with more runs.
 - Why Forge with the INT4 file lost every lookalike fact at 480K.
 - How FITQ does at 300 W.
+- How Tundra does in the agent tasks, and whether thinking is why it finds more lookalike facts.
+- How Qwen 3.8 Flash Next does with less thinking or more time.
 
 If you can answer one of these, [CONTRIBUTING.md](CONTRIBUTING.md) says how to send it.

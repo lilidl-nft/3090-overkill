@@ -6,7 +6,7 @@ An opinionated way to choose the best **engine + model** for real agent work on 
 
 Most speed posts use a small window, an empty context, prose perplexity (`PPL`), and a short prompt. That makes the number big, and it says little about a coding agent that reads files, calls tools, and keeps going for an hour. This repo measures that instead.
 
-**The pick so far:** with Muse Glimmer 1.5 30B, it is [glimmer-turbo-win](https://github.com/ApatheticMioz/glimmer-turbo-win). At 300 W it passed 21 of 22 agent tasks (95%), and it took 28% less time than [Sneo](https://github.com/oscarsantanaarias/Sneo) and 41% less than [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge). [FINDINGS.md](FINDINGS.md) has the whole story, with its doubts.
+**The pick so far:** with Muse Glimmer 1.5 30B, it is [glimmer-turbo-win](https://github.com/ApatheticMioz/glimmer-turbo-win). At 300 W it passed 21 of 22 agent tasks (95%), and it took 28% less time than [Sneo](https://github.com/oscarsantanaarias/Sneo) and 41% less than [Glimmer Forge](https://github.com/ApatheticMioz/glimmer-forge). The latest tests, [Tundra](FINDINGS.md#tundra-the-same-model-on-another-engine) and [Qwen 3.8 Flash Next on Magnitude](FINDINGS.md#magnitude-another-model), didn't change it. [FINDINGS.md](FINDINGS.md) has the whole story, with its doubts.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/agent-tasks-dark.svg"><img src="charts/agent-tasks-light.svg" alt="At 300 W, glimmer-turbo-win passed 21 of 22 runs (95%) in 7.5 minutes per task set, Sneo 17 of 22 (77%) in 10.4, Forge 18 of 22 (82%) in 12.7, and Forge with UD-Q4_K_XL 17 of 22 (77%) in 11.0."></picture>
 
@@ -35,6 +35,8 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 | [Glimmer Forge v0.2.3](results/glimmer-forge-512k-win11)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1498 MiB | 18 of 22 (82%) | 12.7 min | 1,523 tok/s at 480K | 100 tok/s at 480K | qualifies |
 | [Sneo (commit 56e399c)](results/sneo-512k-win11-300w)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 2941 MiB | 17 of 22 (77%) | 10.4 min | 563 tok/s at 480K | 92 tok/s at 480K | qualifies |
 | [Glimmer Forge v0.2.3, Unsloth weights](results/glimmer-forge-ud-q4kxl-512k-win11)<br>Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf | Windows 11 (harness in WSL2) | 512K | 1813 MiB | 17 of 22 (77%) | 11.0 min | 1,523 tok/s at 480K | 106 tok/s at 480K | qualifies |
+| [Magnitude 0.3.55, another model](results/magnitude-qwen38-flash-next-256k-win11-300w)<br>Qwen3.8-Flash-Next-GSQ-RCO-Q2_0 (2 files) | Windows 11 (harness in WSL2) | 256K | 1100 MiB | 13 of 22 (59%) | 66.4 min | 781 tok/s at 240K | 49 tok/s at 240K | out: window, full context |
+| [Tundra v0.1.0](results/tundra-512k-win11-300w)<br>Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf | Windows 11 (harness in WSL2) | 512K | 1872 MiB | pending | pending | 684 tok/s at 480K | 82 tok/s at 480K | pending: agent run |
 
 **At another power limit.** Don't compare these times with the table above:
 
@@ -45,7 +47,7 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 | [AmpereXceed-Dense v0.8.2 (commit 1edf2c3)](results/ampere-xceed-dense-fitq-512k-win11)<br>Muse-Glimmer-1.5-30B-FITQ-4.5bpw/model.fitq | Windows 11 (harness in WSL2), 420 W | 512K | 753 MiB | 21 of 22 (95%) | 12.1 min | 1,016 tok/s at 480K | failed at 480K | out: writing at 480K |
 <!-- /results -->
 
-At 300 W, glimmer-turbo-win and Forge are 3 tasks apart. That is a tie in this method, so time decides. The other three are within one task of each other, so read their order as a tie too. In the first round, FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded.
+At 300 W, glimmer-turbo-win and Forge are 3 tasks apart. That is a tie in this method, so time decides. The other three that qualify are within one task of each other, so read their order as a tie too. Magnitude ran another model that stops at 256K, so it can't qualify. Tundra was slower in every speed test, and we didn't run its agent tasks. In the first round, FITQ on AmpereXceed-Dense passed the most tasks and is out because it couldn't write with 480K tokens loaded.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/writing-speed-dark.svg"><img src="charts/writing-speed-light.svg" alt="Writing speed at 100K, 240K and 480K tokens, at 300 W: glimmer-turbo-win 232, 217 and 164 tokens per second; Sneo 186, 138 and 92; Forge 203, 156 and 100."></picture>
 
