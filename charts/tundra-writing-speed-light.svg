@@ -18,12 +18,12 @@
 <circle cx="88.0" cy="130.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <circle cx="253.1" cy="140.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <circle cx="536.0" cy="177.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="548.0" y="181.6" fill="#191919" font-size="13" text-anchor="start" font-weight="600">glimmer-turbo-win</text>
+<text x="548.0" y="181.6" fill="#191919" font-size="13" text-anchor="start" font-weight="600">glimmer-turbo-win v0.6.0</text>
 <text x="548.0" y="197.6" fill="#666666" font-size="12" text-anchor="start" font-weight="400">164 tok/s</text>
 <path d="M88.0 181.9 L253.1 214.0 L536.0 234.0" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="88.0" cy="181.9" r="5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
 <circle cx="253.1" cy="214.0" r="5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
 <circle cx="536.0" cy="234.0" r="5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
-<text x="548.0" y="238.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Tundra</text>
+<text x="548.0" y="238.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Tundra v0.1.0</text>
 <text x="548.0" y="254.0" fill="#666666" font-size="12" text-anchor="start" font-weight="400">82 tok/s</text>
 </svg>

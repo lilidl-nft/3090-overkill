@@ -6,7 +6,8 @@ OUT = ROOT / "charts"
 TURBO, SNEO, FITQ = "glimmer-turbo-win-512k-win11", "sneo-512k-win11", "ampere-xceed-dense-fitq-512k-win11"   # measured at 420 W
 TURBO3, SNEO3, FORGE, FORGE_UD = "glimmer-turbo-win-512k-win11-300w", "sneo-512k-win11-300w", "glimmer-forge-512k-win11", "glimmer-forge-ud-q4kxl-512k-win11"
 TUNDRA, MAGNITUDE = "tundra-512k-win11-300w", "magnitude-qwen38-flash-next-256k-win11-300w"   # measured at 300 W, each against TURBO3
-NAMES = {TURBO: "glimmer-turbo-win", SNEO: "Sneo", FITQ: "FITQ on AmpereXceed", TURBO3: "glimmer-turbo-win", SNEO3: "Sneo", FORGE: "Forge", FORGE_UD: "Forge, UD-Q4_K_XL", TUNDRA: "Tundra", MAGNITUDE: "Magnitude, Qwen 3.8", "omp": "omp", "pi": "Pi"}
+NAMES = {TURBO: "glimmer-turbo-win v0.6.0", SNEO: "Sneo 56e399c", FITQ: "AmpereXceed v0.8.2, FITQ", TURBO3: "glimmer-turbo-win v0.6.0", SNEO3: "Sneo 56e399c", FORGE: "Forge v0.2.3", FORGE_UD: "Forge v0.2.3, UD-Q4_K_XL",
+         TUNDRA: "Tundra v0.1.0", MAGNITUDE: "Magnitude 0.3.55", "omp": "omp 19.8.11", "pi": "Pi 1.5.2"}   # with the version tested, because charts travel without the text
 THEMES = {
     "light": dict(bg="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", colors={TURBO: "#257de0", SNEO: "#f47230", FITQ: "#00b894", "omp": "#6a4ce2", "pi": "#ee7fac", TURBO3: "#257de0", SNEO3: "#f47230", FORGE: "#6a4ce2", FORGE_UD: "#ee7fac", TUNDRA: "#f2a600", MAGNITUDE: "#ec4647"}),
     "dark": dict(bg="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", colors={TURBO: "#338ced", SNEO: "#e76624", FITQ: "#00a888", "omp": "#9887ef", "pi": "#e24d8b", TURBO3: "#338ced", SNEO3: "#e76624", FORGE: "#9887ef", FORGE_UD: "#e24d8b", TUNDRA: "#d28e05", MAGNITUDE: "#eb6263"}),
@@ -106,7 +107,7 @@ def draw():
         **round_((TURBO3, SNEO3, FORGE, FORGE_UD), 300, (TURBO3, SNEO3, FORGE)),
         **round_((TURBO, SNEO, FITQ), 420, (TURBO, SNEO, FITQ), "failed at 480K"),
         **later(),
-        "omp-vs-pi": lambda t: bars(t, "Same engine and model, two harnesses", "Runs passed with glimmer-turbo-win, at 420 W", harness),
+        "omp-vs-pi": lambda t: bars(t, "Same engine and model, two harnesses", "Runs passed with glimmer-turbo-win v0.6.0, at 420 W", harness),
     }
     return {f"{name}-{mode}.svg": f(t) for name, f in figures.items() for mode, t in THEMES.items()}
 

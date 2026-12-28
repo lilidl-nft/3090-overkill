@@ -6,16 +6,31 @@ There were two rounds. The first ran at 420 W. Then the method capped the card a
 
 ## In short
 
-- **glimmer-turbo-win is the pick for this PC.** At 300 W it passed 21 of 22 tasks (95%) in 7.5 minutes per task set. Sneo took 10.4 minutes and Glimmer Forge 12.7.
-- **Glimmer Forge reads the fastest.** It reads 480K tokens from zero in 5.2 minutes, against 8.3 for glimmer-turbo-win. It writes more slowly, and that weighs more in the agent tasks.
+- **glimmer-turbo-win v0.6.0 is the pick for this PC.** At 300 W it passed 21 of 22 tasks (95%) in 7.5 minutes per task set. Sneo took 10.4 minutes and Glimmer Forge 12.7.
+- **Glimmer Forge v0.2.3 reads the fastest.** It reads 480K tokens from zero in 5.2 minutes, against 8.3 for glimmer-turbo-win. It writes more slowly, and that weighs more in the agent tasks.
 - **The Unsloth UD-Q4_K_XL weights didn't help here.** On Forge they passed 17 of 22 (77%), against 18 of 22 (82%) with Meta's INT4 file. That is no real difference.
-- **Sneo leaves the most video memory free**, about 2.9 GB at the worst moment.
-- **FITQ on AmpereXceed-Dense passed 21 of 22 (95%) in the first round and still doesn't qualify.** It answered none of the 16 writing requests in the 480K conversation.
-- **Tundra runs the same model at 512K, but slower.** With 480K loaded it reads at 684 tok/s against 957, and writes at 82 against 164. We didn't run the agent tasks on it.
-- **Qwen 3.8 Flash Next on Magnitude is far behind.** It passed 13 of 22 tasks (59%) in 66.4 minutes per task set, and its window stops at 256K.
+- **Sneo (commit 56e399c) leaves the most video memory free**, about 2.9 GB at the worst moment.
+- **FITQ on AmpereXceed-Dense v0.8.2 passed 21 of 22 (95%) in the first round and still doesn't qualify.** It answered none of the 16 writing requests in the 480K conversation.
+- **Tundra v0.1.0 runs the same model at 512K, but slower.** With 480K loaded it reads at 684 tok/s against 957, and writes at 82 against 164. We didn't run the agent tasks on it.
+- **Qwen 3.8 Flash Next on Magnitude 0.3.55 is far behind.** It passed 13 of 22 tasks (59%) in 66.4 minutes per task set, and its window stops at 256K.
 - **Most failed tasks look like the model's mistakes, not the engine's.** With Muse Glimmer, the same bugs show up on different engines.
 
 **Read this with care.** The author uses glimmer-turbo-win, and two ranking rules were set after seeing the first results ([what changed](METHOD.md#what-changed-in-02-and-when)). Differences of one to three tasks are inside the noise.
+
+## Versions we ran
+
+These engines change quickly, so every number here is only about these versions.
+
+| | Version | Model file | Draft file | Power limit | Date (2026) |
+|---|---|---|---|---:|---|
+| glimmer-turbo-win | v0.6.0 | Muse Glimmer 1.5 30B, INT4 Q4_K | DFlash, INT4 Q4_K | 420 W and 300 W | December 24 and 26 |
+| Sneo | commit 56e399c | The same file | The same file | 420 W and 300 W | December 24 and 26 |
+| AmpereXceed-Dense | v0.8.2, commit 1edf2c3 | Muse Glimmer 1.5 30B, FITQ 1.0, 4.5 bits per weight | DFlash, made for that engine | 420 W | December 25 |
+| Glimmer Forge | v0.2.3 | INT4 Q4_K, and Unsloth UD-Q4_K_XL | DFlash, INT4 Q4_K | 300 W | December 26 |
+| Tundra | v0.1.0 | Muse Glimmer 1.5 30B, INT4 Q4_K | DFlash, INT4 Q4_K | 300 W | December 27 |
+| Magnitude | 0.3.55 | Qwen 3.8 Flash Next, GSQ-RCO Q2_0, commit ed59f92 | MTP, Q8_0, commit 084c631 | 300 W | December 28 |
+
+The harnesses were omp 19.8.11 and Pi 1.5.2. The driver was 621.47, on Windows 11. glimmer-turbo-win has newer versions than the one in these tables, and we have no complete results for them yet.
 
 ## The 300 W round
 
@@ -86,7 +101,7 @@ On December 27 and 28 we tried another engine with the same model, and then anot
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/tundra-cold-read-dark.svg"><img src="charts/tundra-cold-read-light.svg" alt="Minutes to read the context from zero, at 300 W. At 100K: glimmer-turbo-win 0.9 and Tundra 1.4. At 240K: 2.9 and 4.5. At 480K: 8.3 and 11.7."></picture>
 
-| At 480K tokens | glimmer-turbo-win | Tundra |
+| At 480K tokens | glimmer-turbo-win v0.6.0 | Tundra v0.1.0 |
 |---|---:|---:|
 | Reading from zero | 957 tok/s | 684 tok/s |
 | Writing | 164 tok/s | 82 tok/s |
@@ -106,7 +121,7 @@ On December 27 and 28 we tried another engine with the same model, and then anot
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="charts/magnitude-vs-turbo-dark.svg"><img src="charts/magnitude-vs-turbo-light.svg" alt="At 300 W, glimmer-turbo-win passed 21 of 22 runs (95%) in 7.5 minutes per task set and Magnitude 13 of 22 (59%) in 66.4. With 240K tokens in the context they wrote 217 and 49 tokens per second."></picture>
 
-| Task | glimmer-turbo-win, Muse Glimmer | Magnitude, Qwen 3.8 Flash Next |
+| Task | glimmer-turbo-win v0.6.0, Muse Glimmer | Magnitude 0.3.55, Qwen 3.8 Flash Next |
 |---|---:|---:|
 | `a_bugfix` | 3 of 3 (100%), 23 s | 3 of 3 (100%), 115 s |
 | `b_feature` | 4 of 5 (80%), 51 s | 1 of 5 (20%), 498 s |
@@ -116,7 +131,7 @@ On December 27 and 28 we tried another engine with the same model, and then anot
 | `f_hard` | 5 of 5 (100%), 137 s | 0 of 5 (0%), 1,198 s |
 | **All** | **21 of 22 (95%)** | **13 of 22 (59%)** |
 
-| With 240K tokens in the context | glimmer-turbo-win, Muse Glimmer | Magnitude, Qwen 3.8 Flash Next |
+| With 240K tokens in the context | glimmer-turbo-win v0.6.0, Muse Glimmer | Magnitude 0.3.55, Qwen 3.8 Flash Next |
 |---|---:|---:|
 | Reading from zero | 1,372 tok/s | 781 tok/s |
 | Writing | 217 tok/s | 49 tok/s |

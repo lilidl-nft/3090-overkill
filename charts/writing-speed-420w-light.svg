@@ -18,17 +18,17 @@
 <circle cx="88.0" cy="118.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <circle cx="253.1" cy="123.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <circle cx="536.0" cy="171.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="548.0" y="175.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">glimmer-turbo-win</text>
+<text x="548.0" y="175.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">glimmer-turbo-win v0.6.0</text>
 <text x="548.0" y="191.0" fill="#666666" font-size="12" text-anchor="start" font-weight="400">173 tok/s</text>
 <path d="M88.0 154.1 L253.1 188.3 L536.0 226.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="88.0" cy="154.1" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <circle cx="253.1" cy="188.3" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <circle cx="536.0" cy="226.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="548.0" y="230.9" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Sneo</text>
+<text x="548.0" y="230.9" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Sneo 56e399c</text>
 <text x="548.0" y="246.9" fill="#666666" font-size="12" text-anchor="start" font-weight="400">92 tok/s</text>
 <path d="M88.0 205.6 L253.1 230.5" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="88.0" cy="205.6" r="5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
 <circle cx="253.1" cy="230.5" r="5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<text x="265.1" y="252.5" fill="#191919" font-size="13" text-anchor="start" font-weight="600">FITQ on AmpereXceed</text>
+<text x="265.1" y="252.5" fill="#191919" font-size="13" text-anchor="start" font-weight="600">AmpereXceed v0.8.2, FITQ</text>
 <text x="265.1" y="268.5" fill="#666666" font-size="12" text-anchor="start" font-weight="400">failed at 480K</text>
 </svg>

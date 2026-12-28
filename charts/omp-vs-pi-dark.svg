@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" role="img" aria-label="Same engine and model, two harnesses" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <rect width="760" height="318" fill="#0d1117"/>
 <text x="24.0" y="32.0" fill="#efefef" font-size="17" text-anchor="start" font-weight="600">Same engine and model, two harnesses</text>
-<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Runs passed with glimmer-turbo-win, at 420 W</text>
+<text x="24.0" y="53.0" fill="#9c9c9c" font-size="13" text-anchor="start" font-weight="400">Runs passed with glimmer-turbo-win v0.6.0, at 420 W</text>
 <text x="24.0" y="82.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">The usual 22 runs</text>
-<text x="180.0" y="107.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp</text>
+<text x="180.0" y="107.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp 19.8.11</text>
 <path d="M190 94h323.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-323.3z" fill="#9887ef"/>
 <text x="525.3" y="107.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">18 of 22 (82%)</text>
-<text x="180.0" y="129.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi</text>
+<text x="180.0" y="129.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi 1.5.2</text>
 <path d="M190 116h359.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-359.6z" fill="#e24d8b"/>
 <text x="561.6" y="129.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">20 of 22 (91%)</text>
 <path d="M190 91V138" stroke="#9c9c9c"/>
 <text x="24.0" y="166.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">b_feature, 10 runs</text>
-<text x="180.0" y="191.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp</text>
+<text x="180.0" y="191.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp 19.8.11</text>
 <path d="M190 178h236.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.0z" fill="#9887ef"/>
 <text x="438.0" y="191.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">6 of 10 (60%)</text>
-<text x="180.0" y="213.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi</text>
+<text x="180.0" y="213.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi 1.5.2</text>
 <path d="M190 200h396.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-396.0z" fill="#e24d8b"/>
 <text x="598.0" y="213.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">10 of 10 (100%)</text>
 <path d="M190 175V222" stroke="#9c9c9c"/>
 <text x="24.0" y="250.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="600">f_hard, 10 runs</text>
-<text x="180.0" y="275.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp</text>
+<text x="180.0" y="275.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">omp 19.8.11</text>
 <path d="M190 262h316.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-316.0z" fill="#9887ef"/>
 <text x="518.0" y="275.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">8 of 10 (80%)</text>
-<text x="180.0" y="297.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi</text>
+<text x="180.0" y="297.0" fill="#9c9c9c" font-size="13" text-anchor="end" font-weight="400">Pi 1.5.2</text>
 <path d="M190 284h236.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.0z" fill="#e24d8b"/>
 <text x="438.0" y="297.0" fill="#efefef" font-size="13" text-anchor="start" font-weight="400">6 of 10 (60%)</text>
 <path d="M190 259V306" stroke="#9c9c9c"/>

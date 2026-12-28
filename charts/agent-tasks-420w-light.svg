@@ -3,24 +3,24 @@
 <text x="24.0" y="32.0" fill="#191919" font-size="17" text-anchor="start" font-weight="600">Agent tasks: how many pass, and how long they take</text>
 <text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Same six tasks, omp, thinking high, temperature 0, at 420 W</text>
 <text x="24.0" y="82.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Runs passed, of 22</text>
-<text x="180.0" y="107.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<text x="180.0" y="107.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.6.0</text>
 <path d="M190 94h323.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-323.3z" fill="#257de0"/>
 <text x="525.3" y="107.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">18 of 22 (82%)</text>
-<text x="180.0" y="129.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<text x="180.0" y="129.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo 56e399c</text>
 <path d="M190 116h341.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-341.5z" fill="#f47230"/>
 <text x="543.5" y="129.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">19 of 22 (86%)</text>
-<text x="180.0" y="151.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
+<text x="180.0" y="151.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">AmpereXceed v0.8.2, FITQ</text>
 <path d="M190 138h377.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-377.8z" fill="#00b894"/>
 <text x="579.8" y="151.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">21 of 22 (95%)</text>
 <path d="M190 91V160" stroke="#666666"/>
 <text x="24.0" y="188.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Minutes to do each task once</text>
-<text x="180.0" y="213.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win</text>
+<text x="180.0" y="213.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.6.0</text>
 <path d="M190 200h179.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-179.5z" fill="#257de0"/>
 <text x="381.5" y="213.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">7.3 min</text>
-<text x="180.0" y="235.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo</text>
+<text x="180.0" y="235.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">Sneo 56e399c</text>
 <path d="M190 222h240.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-240.0z" fill="#f47230"/>
 <text x="442.0" y="235.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">9.8 min</text>
-<text x="180.0" y="257.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">FITQ on AmpereXceed</text>
+<text x="180.0" y="257.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">AmpereXceed v0.8.2, FITQ</text>
 <path d="M190 244h298.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-298.4z" fill="#00b894"/>
 <text x="500.4" y="257.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">12.1 min</text>
 <path d="M190 197V266" stroke="#666666"/>
