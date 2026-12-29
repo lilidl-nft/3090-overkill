@@ -13,7 +13,7 @@ Most speed posts use a small window, an empty context, prose perplexity (`PPL`),
 ## The opinions
 
 1. **The PC is for gaming and AI, so the baseline is Windows.** The card also draws the desktop. Linux should do better, and results from Linux are very welcome.
-2. **The biggest window that is comfortable wins.** More window means less compaction, and compaction is where agents lose the thread. The target is **512K**. 1M can be made to run today, but it leaves the card too close to its limit. [We measured it](FINDINGS.md#a-window-of-1m): it works, and it reads 38% slower.
+2. **The biggest window that is comfortable wins.** More window means less compaction, and compaction is where agents lose the thread. The target is **512K**. 1M fits too, with about 1,200 MiB of video memory free and few programs open, but it reads 38% slower with the same 480K tokens loaded, so 512K stays the recommended window. [The numbers](FINDINGS.md#a-window-of-1m).
 3. **The card is capped at 300 W.** We tested four power limits, and 300 W is the author's sweet spot: 94% of the speed of 420 W, with a much cooler card. [The numbers](METHOD.md#why-300-w).
 4. **Hidden repo tests and declared KV precision beat prose PPL.** Every setup states its exact KV precision (`q8_0` preferred when VRAM allows) and is judged on hidden tests and full-context recall.
 5. **An engine that can't call tools doesn't qualify**, however fast it is.
