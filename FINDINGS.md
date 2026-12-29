@@ -1,12 +1,14 @@
 # What we tested and what we found
 
-December 24 to 28, 2026. One RTX 3090, six engines, two models, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
+December 24 to 29, 2026. One RTX 3090, six engines, two models, two harnesses. [METHOD.md](METHOD.md) has the rules, and [results/](results/README.md) has the raw data behind every number.
 
-There were two rounds. The first ran at 420 W. Then the method capped the card at [300 W](METHOD.md#why-300-w), and the second round ran at that limit. [Two more tests](#two-more-tests-at-300-w), Tundra and Magnitude, came after it, also at 300 W. Compare times only between runs at the same limit.
+There were two rounds. The first ran at 420 W. Then the method capped the card at [300 W](METHOD.md#why-300-w), and the second round ran at that limit. [Two more tests](#two-more-tests-at-300-w), Tundra and Magnitude, came after it, and then [a newer glimmer-turbo-win and a 1M window](#a-newer-glimmer-turbo-win-and-a-1m-window), all at 300 W. Compare times only between runs at the same limit.
 
 ## In short
 
 - **glimmer-turbo-win v0.6.0 is the pick for this PC.** At 300 W it passed 21 of 22 tasks (95%) in 7.5 minutes per task set. Sneo took 10.4 minutes and Glimmer Forge 12.7.
+- **Updating to v0.8.1 made it worse here.** It passed 16 of 22 (73%) at the same speed. In 15 runs of the hardest task, it passed 4 (27%) and v0.6.0 passed 13 (87%).
+- **A 1M window works, at a price.** With 960K tokens loaded, v0.6.0 found 20 of 20 distinct facts (100%), but reading them took 36.5 minutes.
 - **Glimmer Forge v0.2.3 reads the fastest.** It reads 480K tokens from zero in 5.2 minutes, against 8.3 for glimmer-turbo-win. It writes more slowly, and that weighs more in the agent tasks.
 - **The Unsloth UD-Q4_K_XL weights didn't help here.** On Forge they passed 17 of 22 (77%), against 18 of 22 (82%) with Meta's INT4 file. That is no real difference.
 - **Sneo (commit 56e399c) leaves the most video memory free**, about 2.9 GB at the worst moment.
@@ -23,14 +25,15 @@ These engines change quickly, so every number here is only about these versions.
 
 | | Version | Model file | Draft file | Power limit | Date (2026) |
 |---|---|---|---|---:|---|
-| glimmer-turbo-win | v0.6.0 | Muse Glimmer 1.5 30B, INT4 Q4_K | DFlash, INT4 Q4_K | 420 W and 300 W | December 24 and 26 |
+| glimmer-turbo-win | v0.6.0 | Muse Glimmer 1.5 30B, INT4 Q4_K | DFlash, INT4 Q4_K | 420 W and 300 W | December 24, 26 and 29 |
+| glimmer-turbo-win | v0.8.1 | The same file | The same file | 300 W | December 29 |
 | Sneo | commit 56e399c | The same file | The same file | 420 W and 300 W | December 24 and 26 |
 | AmpereXceed-Dense | v0.8.2, commit 1edf2c3 | Muse Glimmer 1.5 30B, FITQ 1.0, 4.5 bits per weight | DFlash, made for that engine | 420 W | December 25 |
 | Glimmer Forge | v0.2.3 | INT4 Q4_K, and Unsloth UD-Q4_K_XL | DFlash, INT4 Q4_K | 300 W | December 26 |
 | Tundra | v0.1.0 | Muse Glimmer 1.5 30B, INT4 Q4_K | DFlash, INT4 Q4_K | 300 W | December 27 |
 | Magnitude | 0.3.55 | Qwen 3.8 Flash Next, GSQ-RCO Q2_0, commit ed59f92 | MTP, Q8_0, commit 084c631 | 300 W | December 28 |
 
-The harnesses were omp 19.8.11 and Pi 1.5.2. The driver was 621.47, on Windows 11. glimmer-turbo-win has newer versions than the one in these tables, and we have no complete results for them yet.
+The harnesses were omp 19.8.11 and Pi 1.5.2. The driver was 621.47, on Windows 11. When a table says only "glimmer-turbo-win", it is v0.6.0.
 
 ## The 300 W round
 
@@ -57,7 +60,7 @@ All four use the same draft file and a window of 524,288 tokens. Forge ran with 
 | **All** | **21 of 22 (95%)** | **17 of 22 (77%)** | **18 of 22 (82%)** | **17 of 22 (77%)** |
 
 - **glimmer-turbo-win is 3 tasks ahead of Forge, which is a tie here, and it is faster.** Its lead over the other two is 4 tasks, one more than the tie margin.
-- **The gap comes from `f_hard`.** glimmer-turbo-win passed 5 of 5 this time and 3 of 5 in the first round, so part of it can be luck. Over both rounds it passed 39 of 44 (89%), and Sneo 36 of 44 (82%).
+- **The gap comes from `f_hard`.** glimmer-turbo-win passed 5 of 5 this time and 3 of 5 in the first round, so part of it can be luck. [Ten more runs](#v081-against-v060) on December 29 passed 8 (80%). Over both rounds it passed 39 of 44 (89%), and Sneo 36 of 44 (82%).
 - **Part of Forge's time in `c_tests` is the model writing more**, 55,000 tokens on average against 21,000 on glimmer-turbo-win. Without that task, glimmer-turbo-win still takes 29% less time.
 - **Tool calls work on all of them.** The first three passed 50 of 50 (100%). Forge with UD-Q4_K_XL passed 48 of 50 (96%): with one seed, streaming and not, it put two nested options one level too high.
 
@@ -144,6 +147,71 @@ On December 27 and 28 we tried another engine with the same model, and then anot
 - **Two `f_hard` runs never wrote a solution.** Each one spent 32,000 tokens on a single answer that hit the length limit, and then the time ran out.
 - **Three of the four `b_feature` failures are one bug**: a call to an unknown function gives an error even in the branch of a conditional that never runs. It isn't the unknown-character bug that Muse Glimmer makes. The fourth fails on `max` with a single argument.
 - **It thought as hard as it can.** omp asked for `high`, and this model turns that into `xhigh`. Less thinking would be faster, and we didn't try it.
+
+## A newer glimmer-turbo-win, and a 1M window
+
+On the night of December 29 we tested glimmer-turbo-win v0.8.1, to see if it was worth updating, and then the engine's 1M preset. All of it ran at 300 W, on the same PC, with the same model and draft files.
+
+### v0.8.1 against v0.6.0
+
+**We stay on v0.6.0.** With the same options, v0.8.1 passed 16 of 22 tasks (73%) against 21 of 22 (95%), and it isn't faster.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/turbo-versions-dark.svg"><img src="charts/turbo-versions-light.svg" alt="At 300 W, glimmer-turbo-win v0.6.0 passed 21 of 22 runs (95%) and v0.8.1 16 of 22 (73%). In 15 runs of f_hard they passed 13 (87%) and 4 (27%). Both take about 7.5 minutes per task set."></picture>
+
+| Task | v0.6.0 | v0.8.1 |
+|---|---:|---:|
+| `a_bugfix` | 3 of 3 (100%), 23 s | 3 of 3 (100%), 22 s |
+| `b_feature` | 4 of 5 (80%), 51 s | 4 of 5 (80%), 52 s |
+| `c_tests` | 3 of 3 (100%), 81 s | 3 of 3 (100%), 90 s |
+| `d_refactor` | 3 of 3 (100%), 43 s | 3 of 3 (100%), 45 s |
+| `e_longctx` | 3 of 3 (100%), 116 s | 3 of 3 (100%), 105 s |
+| `f_hard` | 5 of 5 (100%), 137 s | 0 of 5 (0%), 128 s |
+| **All** | **21 of 22 (95%)** | **16 of 22 (73%)** |
+
+The whole gap is in `f_hard`, and five runs can mislead. So that same night we ran it 10 more times on each version, taking turns: five on one, five on the other, and again.
+
+| `f_hard` | v0.6.0 | v0.8.1 |
+|---|---:|---:|
+| The usual 5 runs | 5 of 5 (100%) | 0 of 5 (0%) |
+| 10 more, taking turns | 8 of 10 (80%) | 4 of 10 (40%) |
+| **Together** | **13 of 15 (87%)** | **4 of 15 (27%)** |
+
+- **A gap like the total appears by chance about 0.3% of the time** (Fisher's exact test, two-sided). That number flatters the case, because we ran the extra 10 only after seeing a bad result. The extra runs alone would appear by chance 17% of the time, so they point the same way without proving it.
+- **The failures are wrong code, not engine errors.** Every run finished normally. Of the 11 failed `f_hard` runs on v0.8.1, eight accept a malformed patch and three reject a valid insertion.
+- **We don't know which change in the engine causes it**, and we didn't look for it.
+
+| At 480K tokens | v0.6.0 | v0.8.1 |
+|---|---:|---:|
+| Reading from zero | 957 tok/s | 949 tok/s |
+| Writing | 164 tok/s | 160 tok/s |
+| Next turn starts in | 0.66 s | 0.67 s |
+| Distinct facts found | 20 of 20 (100%) | 20 of 20 (100%) |
+| Lookalike facts found | 7 of 20 (35%) | 7 of 20 (35%) |
+| Tool calls, any size of context | 50 of 50 (100%) | 50 of 50 (100%) |
+
+v0.8.1 went down to 1,074 MiB of free memory in its first two minutes, with a browser and other programs open. After they were closed, it was at least 1,691 MiB.
+
+### A window of 1M
+
+**It works, and it is slower.** Both versions loaded 960K tokens, found 20 of 20 distinct facts (100%) and answered the 16 writing requests. It makes sense only when the context doesn't fit in 512K.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="charts/window-1m-dark.svg"><img src="charts/window-1m-light.svg" alt="With glimmer-turbo-win v0.6.0 at 300 W, reading 480K tokens takes 8.3 minutes with the 512K window and 13.5 with the 1M window, and reading 960K takes 36.5. Writing goes at 164 and 150 tokens per second with 480K, and at 109 with 960K."></picture>
+
+| | v0.6.0, 480K | v0.6.0, 960K | v0.8.1, 480K | v0.8.1, 768K | v0.8.1, 960K |
+|---|---:|---:|---:|---:|---:|
+| Reading from zero | 593 tok/s | 438 tok/s | 597 tok/s | 500 tok/s | 434 tok/s |
+| Time to read it all | 13.5 min | 36.5 min | 13.4 min | 25.6 min | 36.8 min |
+| Writing | 150 tok/s | 109 tok/s | 146 tok/s | 118 tok/s | 110 tok/s |
+| Next turn starts in | 0.7 s | 1.2 s | 0.7 s | 1.1 s | 1.3 s |
+| Distinct facts found | 20 of 20 (100%) | 20 of 20 (100%) | 20 of 20 (100%) | 20 of 20 (100%) | 20 of 20 (100%) |
+| Lookalike facts found | 8 of 20 (40%) | 4 of 20 (20%) | 8 of 20 (40%) | 12 of 20 (60%) | 5 of 20 (25%) |
+| Least free memory while testing | 1,215 MiB | 1,217 MiB | 1,215 MiB | 1,225 MiB | 1,087 MiB |
+
+- **The bigger window costs speed even when it isn't full.** With the same 480K tokens, it reads 38% slower than the 512K window, 593 against 957 tok/s.
+- **It stores the context in 4 bits**, and in 8 bits only for the sliding window. The 512K preset uses 8 bits for everything. So this compares the engine's two presets, not only the size of the window.
+- **Memory was enough, with few programs open.** One reading showed 564 MiB on v0.8.1, below the 700 MiB limit, while the model was loading. In use it never went under 1,087.
+- **Tool calls passed 50 of 50 (100%)** on both versions, but with an almost empty context.
+- **We didn't run the 22 agent tasks with this window**, so it isn't in the results table.
 
 ## The first round, at 420 W
 
@@ -291,8 +359,9 @@ FITQ's only failure was different: in one `c_tests` run it reached the output li
 - Why FITQ stops answering in the long conversation.
 - How an agent does beyond about 160K tokens. That is the longest prompt any agent run reached, so past that point there is only the full-context test.
 - Whether omp really is worse in `b_feature`.
-- How the newer versions of glimmer-turbo-win and the others do.
-- Whether the lead of glimmer-turbo-win in `f_hard` holds with more runs.
+- Why v0.8.1 of glimmer-turbo-win does worse in `f_hard`, and how newer versions of the other engines do.
+- How the agent tasks go with a 1M window.
+- Whether the lead of glimmer-turbo-win in `f_hard` over Sneo and Forge holds. It has 15 runs at 300 W, and they have 5.
 - Why Forge with the INT4 file lost every lookalike fact at 480K.
 - How FITQ does at 300 W.
 - How Tundra does in the agent tasks, and whether thinking is why it finds more lookalike facts.

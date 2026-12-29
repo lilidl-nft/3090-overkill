@@ -1,0 +1,20 @@
+{
+  "method": "0.2",
+  "engine": "glimmer-turbo-win v0.8.1",
+  "engine_url": "https://github.com/ApatheticMioz/glimmer-turbo-win",
+  "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "window": 524288,
+  "kv": "q8_0",
+  "os": "Windows 11 (harness in WSL2)",
+  "gpu": "RTX 3090 24 GB",
+  "power_limit_w": 300,
+  "driver": "621.47",
+  "cpu_ram": "Ryzen 9 9950X, 128 GB",
+  "display_on_this_gpu": true,
+  "harness": "omp 19.8.11",
+  "start": "engines/glimmer-turbo-win/README.md",
+  "changed_from_default": "the engine's own 512K preset; temperature 0 for the agent tasks",
+  "date": "2026-12-29",
+  "notes": "b_feature and f_hard have 5 repetitions, the rest 3. The same models, options and variables as ../glimmer-turbo-win-512k-win11-300w (v0.6.0). The least free memory is from the first two minutes, with a browser and other programs open; after they were closed it was at least 1,691 MiB. extra/ has 10 more runs of f_hard and the tests with a window of 1M."
+}

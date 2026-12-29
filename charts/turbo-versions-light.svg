@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" role="img" aria-label="The newer version is just as fast and passes less" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="318" fill="#ffffff"/>
+<text x="24.0" y="32.0" fill="#191919" font-size="17" text-anchor="start" font-weight="600">The newer version is just as fast and passes less</text>
+<text x="24.0" y="53.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">glimmer-turbo-win, same model and settings, at 300 W</text>
+<text x="24.0" y="82.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Runs passed, of 22</text>
+<text x="180.0" y="107.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.6.0</text>
+<path d="M190 94h377.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-377.8z" fill="#257de0"/>
+<text x="579.8" y="107.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">21 of 22 (95%)</text>
+<text x="180.0" y="129.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.8.1</text>
+<path d="M190 116h286.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-286.9z" fill="#b5651d"/>
+<text x="488.9" y="129.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">16 of 22 (73%)</text>
+<path d="M190 91V138" stroke="#666666"/>
+<text x="24.0" y="166.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">f_hard alone, 15 runs</text>
+<text x="180.0" y="191.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.6.0</text>
+<path d="M190 178h342.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-342.7z" fill="#257de0"/>
+<text x="544.7" y="191.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">13 of 15 (87%)</text>
+<text x="180.0" y="213.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.8.1</text>
+<path d="M190 200h102.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-102.7z" fill="#b5651d"/>
+<text x="304.7" y="213.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">4 of 15 (27%)</text>
+<path d="M190 175V222" stroke="#666666"/>
+<text x="24.0" y="250.0" fill="#191919" font-size="13" text-anchor="start" font-weight="600">Minutes to do each task once</text>
+<text x="180.0" y="275.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.6.0</text>
+<path d="M190 262h297.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-297.1z" fill="#257de0"/>
+<text x="499.1" y="275.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">7.5 min</text>
+<text x="180.0" y="297.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">glimmer-turbo-win v0.8.1</text>
+<path d="M190 284h291.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-291.2z" fill="#b5651d"/>
+<text x="493.2" y="297.0" fill="#191919" font-size="13" text-anchor="start" font-weight="400">7.4 min</text>
+<path d="M190 259V306" stroke="#666666"/>
+</svg>

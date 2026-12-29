@@ -6,11 +6,12 @@ OUT = ROOT / "charts"
 TURBO, SNEO, FITQ = "glimmer-turbo-win-512k-win11", "sneo-512k-win11", "ampere-xceed-dense-fitq-512k-win11"   # measured at 420 W
 TURBO3, SNEO3, FORGE, FORGE_UD = "glimmer-turbo-win-512k-win11-300w", "sneo-512k-win11-300w", "glimmer-forge-512k-win11", "glimmer-forge-ud-q4kxl-512k-win11"
 TUNDRA, MAGNITUDE = "tundra-512k-win11-300w", "magnitude-qwen38-flash-next-256k-win11-300w"   # measured at 300 W, each against TURBO3
+TURBO81 = "glimmer-turbo-win-v0.8.1-512k-win11-300w"
 NAMES = {TURBO: "glimmer-turbo-win v0.6.0", SNEO: "Sneo 56e399c", FITQ: "AmpereXceed v0.8.2, FITQ", TURBO3: "glimmer-turbo-win v0.6.0", SNEO3: "Sneo 56e399c", FORGE: "Forge v0.2.3", FORGE_UD: "Forge v0.2.3, UD-Q4_K_XL",
-         TUNDRA: "Tundra v0.1.0", MAGNITUDE: "Magnitude 0.3.55", "omp": "omp 19.8.11", "pi": "Pi 1.5.2"}   # with the version tested, because charts travel without the text
+         TUNDRA: "Tundra v0.1.0", MAGNITUDE: "Magnitude 0.3.55", TURBO81: "glimmer-turbo-win v0.8.1", "512K": "512K window", "1M": "1M window", "omp": "omp 19.8.11", "pi": "Pi 1.5.2"}   # with the version tested, because charts travel without the text
 THEMES = {
-    "light": dict(bg="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", colors={TURBO: "#257de0", SNEO: "#f47230", FITQ: "#00b894", "omp": "#6a4ce2", "pi": "#ee7fac", TURBO3: "#257de0", SNEO3: "#f47230", FORGE: "#6a4ce2", FORGE_UD: "#ee7fac", TUNDRA: "#f2a600", MAGNITUDE: "#ec4647"}),
-    "dark": dict(bg="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", colors={TURBO: "#338ced", SNEO: "#e76624", FITQ: "#00a888", "omp": "#9887ef", "pi": "#e24d8b", TURBO3: "#338ced", SNEO3: "#e76624", FORGE: "#9887ef", FORGE_UD: "#e24d8b", TUNDRA: "#d28e05", MAGNITUDE: "#eb6263"}),
+    "light": dict(bg="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", colors={TURBO: "#257de0", SNEO: "#f47230", FITQ: "#00b894", "omp": "#6a4ce2", "pi": "#ee7fac", TURBO3: "#257de0", SNEO3: "#f47230", FORGE: "#6a4ce2", FORGE_UD: "#ee7fac", TUNDRA: "#f2a600", MAGNITUDE: "#ec4647", TURBO81: "#b5651d", "512K": "#257de0", "1M": "#7a9a01"}),
+    "dark": dict(bg="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", colors={TURBO: "#338ced", SNEO: "#e76624", FITQ: "#00a888", "omp": "#9887ef", "pi": "#e24d8b", TURBO3: "#338ced", SNEO3: "#e76624", FORGE: "#9887ef", FORGE_UD: "#e24d8b", TUNDRA: "#d28e05", MAGNITUDE: "#eb6263", TURBO81: "#c0742c", "512K": "#338ced", "1M": "#8aa80f"}),
 }
 W = 760
 
@@ -79,7 +80,7 @@ def round_(keys, watts, lined, note=""):
 
 def later():
     """Setups tested after the 300 W round, each against glimmer-turbo-win at the same limit."""
-    data = {k: read(ROOT / "results" / k) for k in (TURBO3, TUNDRA, MAGNITUDE)}; ctx = {k: rows(ROOT / "results" / k, "context.jsonl") for k in data}
+    data = {k: read(ROOT / "results" / k) for k in (TURBO3, TUNDRA, MAGNITUDE, TURBO81)}; ctx = {k: rows(ROOT / "results" / k, "context.jsonl") for k in data}
     speed = lambda k, z: st.mean(r["tps"] for r in ctx[k] if r["size"] == z and r["kind"] == "write" and r["tps"])
     minutes = lambda k, z: next(r["ttft"] for r in ctx[k] if r["size"] == z and r.get("cold")) / 60
     tundra = [(k, [speed(k, z) for z in TARGET_SIZES]) for k in (TURBO3, TUNDRA)]; pair = (TURBO3, MAGNITUDE)
@@ -87,7 +88,19 @@ def later():
              ("Minutes to do each task once", 80, [(k, data[k]["minutes"], f"{data[k]['minutes']:.1f} min") for k in pair]),
              ("Writing with 240K tokens in the context", 260, [(k, speed(k, 240000), f"{speed(k, 240000):.0f} tok/s") for k in pair])]
     cold = [(f"{z // 1000}K tokens", 14, [(k, minutes(k, z), f"{minutes(k, z):.1f} min") for k in (TURBO3, TUNDRA)]) for z in TARGET_SIZES]
+    hard = {k: [r for r in data[k]["agent"] if r["task"] == "f_hard"] + rows(ROOT / "results" / k / "extra", "agent-f_hard-more-reps.jsonl") for k in (TURBO3, TURBO81)}
+    versions = [("Runs passed, of 22", 22, [(k, *(lambda p, n: (p, tested(p, n)))(*share(data[k]["agent"]))) for k in hard]),
+                ("f_hard alone, 15 runs", 15, [(k, *(lambda p, n: (p, tested(p, n)))(*share(hard[k]))) for k in hard]),
+                ("Minutes to do each task once", 10, [(k, data[k]["minutes"], f"{data[k]['minutes']:.1f} min") for k in hard])]
+    big = {z: rows(ROOT / "results" / TURBO3 / "extra", f"context-1m-window-{z}k.jsonl") for z in (480, 960)}
+    read_1m = {z: next(r["ttft"] for r in v if r.get("cold")) / 60 for z, v in big.items()}; write_1m = {z: st.mean(r["tps"] for r in v if r["kind"] == "write" and r["tps"]) for z, v in big.items()}
+    window = [("Reading 480K tokens from zero", 42, [("512K", minutes(TURBO3, 480000), f"{minutes(TURBO3, 480000):.1f} min"), ("1M", read_1m[480], f"{read_1m[480]:.1f} min")]),
+              ("Reading 960K tokens from zero", 42, [("1M", read_1m[960], f"{read_1m[960]:.1f} min")]),
+              ("Writing with 480K in the context", 180, [("512K", speed(TURBO3, 480000), f"{speed(TURBO3, 480000):.0f} tok/s"), ("1M", write_1m[480], f"{write_1m[480]:.0f} tok/s")]),
+              ("Writing with 960K in the context", 180, [("1M", write_1m[960], f"{write_1m[960]:.0f} tok/s")])]
     return {
+        "turbo-versions": lambda t: bars(t, "The newer version is just as fast and passes less", "glimmer-turbo-win, same model and settings, at 300 W", versions),
+        "window-1m": lambda t: bars(t, "A 1M window works, and it is slower", "glimmer-turbo-win v0.6.0, at 300 W. 960K doesn't fit in the 512K window", window),
         "tundra-writing-speed": lambda t: lines(t, "Tundra writes more slowly at every size", "Mean tokens per second over 16 requests, same model file, at 300 W", 300, 100, tundra, ""),
         "tundra-cold-read": lambda t: bars(t, "Tundra takes longer to read from zero", "Minutes until the first token, nothing cached, same model file, at 300 W", cold),
         "magnitude-vs-turbo": lambda t: bars(t, "Another model: Qwen 3.8 Flash Next on Magnitude", "Against Muse Glimmer on glimmer-turbo-win, same tasks and harness, at 300 W", other),
